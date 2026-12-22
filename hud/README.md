@@ -1,18 +1,18 @@
 # Natro Macro UI customization
 
-The main Natro Macro window now has an experimental dark color theme on the `hud-development` branch.
+Experimental main-window redesign on the `hud-development` branch.
 
-## What changed in the actual app
+## Main window changes
 
-- Main window background: dark navy.
-- Main-window text: light gray with Segoe UI typography.
-- Underlined section headings: warm gold accent.
-- Existing tabs, controls, settings, and event handlers are kept in place.
+- Dark navy main-window surface and dark Windows title bar.
+- Rounded window corners and a restrained slate border where supported by Windows.
+- Light Segoe UI text with warm gold section-heading accents.
+- Native controls are assigned the Windows dark control theme.
+- Standard push buttons are flattened for a less bulky appearance.
+- Existing tabs, controls, settings, and event handlers remain in place.
 
-This changes the real Natro Macro window created by `submacros/natro_macro.ahk`; it is not necessary to launch the standalone `HUD.ahk` to see the theme.
+The theme is applied automatically when the main GUI finishes initializing. The separate `hud/HUD.ahk` file is optional and is not needed to see these changes.
 
-## Separate HUD prototype
+## Compatibility and testing
 
-`HUD.ahk` remains an optional standalone companion window. It is not the main interface and is not required for the built-in theme.
-
-The main-window theme has been updated in source but still needs to be launched and visually checked on Windows with AutoHotkey v2. If the UI fails to start or any controls become hard to read, report the error and a screenshot.
+This uses Windows DWM and UxTheme APIs. Some styling details depend on the Windows version and its active visual-style support. The source has been updated on `hud-development`, but the GUI still needs a real launch test on Windows with AutoHotkey v2. If a control renders incorrectly or the app fails to start, report the error and a screenshot.
