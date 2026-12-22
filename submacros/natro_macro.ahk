@@ -3710,7 +3710,7 @@ nm_LayoutMainGui(){
 			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
 			; Shift all legacy page controls, including the original leftmost column.
 			if (y >= 0 && y < 239 && x >= 0 && x < 520)
-				ControlMove(Round(150 + x * 1.3), Round(y * 1.45), Round(w * 1.3), Round(h * 1.35), hwnd, "ahk_id " MainGui.Hwnd)
+				ControlMove(Round(150 + x * 1.22), Round(y * 1.45), Round(w * 1.22), Round(h * 1.35), hwnd, "ahk_id " MainGui.Hwnd)
 		}
 	}
 	SetControlDelay(oldControlDelay)
@@ -10177,7 +10177,7 @@ nm_AdvancedGUI(init:=0){
 			try {
 				ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
 				if (y >= 0 && y < 239 && x >= 0 && x < 520)
-					ControlMove(Round(150 + x * 1.3), Round(y * 1.45), Round(w * 1.3), Round(h * 1.35), hwnd, "ahk_id " MainGui.Hwnd)
+					ControlMove(Round(150 + x * 1.22), Round(y * 1.45), Round(w * 1.22), Round(h * 1.35), hwnd, "ahk_id " MainGui.Hwnd)
 			}
 		}
 		SetControlDelay(oldControlDelay)
