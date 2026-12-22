@@ -2604,8 +2604,8 @@ for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend"
 
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc","Credits"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
-(TabCtrl := MainGui.Add("Tab", "x0 y-1 w520 h240 -Wrap Buttons", TabArr)).OnEvent("Change", (*) => TabCtrl.Focus())
-SendMessage 0x1331, 0, 20, , TabCtrl ; set minimum tab width
+(TabCtrl := MainGui.Add("Tab", "x0 y-1 w520 h240 -Wrap Buttons +0x8 +0x40", TabArr)).OnEvent("Change", (*) => TabCtrl.Focus())
+SendMessage 0x1331, 0, 46, , TabCtrl ; set a readable minimum width for the button-style navigation
 ; check for update
 try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
 , Map("accept", "application/vnd.github+json", "X-GitHub-Api-Version", "2022-11-28"))
@@ -8786,9 +8786,9 @@ nm_ResetHotkeys(*){
 	HotkeyGui["AutoClickerHotkeyEdit"].Value := "F4"
 	HotkeyGui["TimersHotkeyEdit"].Value := "F5"
 	HotkeyGui["DebugHotkeyEdit"].Value := "F6"
-	MainGui["StartButton"].Text := " Start (F1)"
-	MainGui["PauseButton"].Text := " Pause (F2)"
-	MainGui["StopButton"].Text := " Stop (F3)"
+	MainGui["StartButton"].Text := "START  (F1)"
+	MainGui["PauseButton"].Text := "PAUSE  (F2)"
+	MainGui["StopButton"].Text := "STOP  (F3)"
 	MainGui["AutoClickerButton"].Text := "AutoClicker (F4)"
 	MainGui["TimersButton"].Text := " Show Timers (F5)"
 	try {
