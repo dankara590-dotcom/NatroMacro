@@ -3656,7 +3656,7 @@ nm_AddNavTab(tabName) {
 	index := NavControls.Length + 1
 	navY := 58 + (index - 1) * 25
 	MainGui.SetFont("s9 w600 cC4CBD8", "Segoe UI")
-	nav := MainGui.Add("Text", "x10 y" navY " w130 h21 +0x100 +0x200 +Center Background252C39 cC4CBD8 vNavItem" index, tabName)
+	nav := MainGui.Add("Text", "x14 y" navY " w126 h21 +0x100 +0x200 +Left Background252C39 cC4CBD8 vNavItem" index, tabName)
 	MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 	nav.OnEvent("Click", nm_NavButton.Bind(index))
 	NavControls.Push(nav)
