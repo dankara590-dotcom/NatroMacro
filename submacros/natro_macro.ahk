@@ -2594,7 +2594,11 @@ MainGui.Add("Text", "x360 y384 w48 +BackgroundTrans c9AA7B8", "STATUS")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Button", "x59 y382 w18 h18 vcurrentFieldUp Disabled", "‹").OnEvent("Click", nm_currentFieldUp)
 MainGui.Add("Button", "x79 y382 w18 h18 vcurrentFieldDown Disabled", "›").OnEvent("Click", nm_currentFieldDown)
-MainGui.Add("Text", "x107 y382 w216 h22 +center +BackgroundTrans vCurrentField", CurrentField:=FieldName%CurrentFieldNum%)
+MainGui.SetFont("s8 w700 cF2C14E", "Segoe UI")
+MainGui.Add("Text", "x107 y382 w44 h22 +Center +BackgroundTrans vCurrentFieldIndex", "01 / 03")
+MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
+MainGui.Add("Text", "x155 y382 w165 h22 +Left +BackgroundTrans vCurrentField", CurrentField:=FieldName%CurrentFieldNum%)
+nm_UpdateFooterFieldIndex()
 MainGui.Add("Text", "x418 y382 w362 h22 +BackgroundTrans vstate", "Startup: UI")
 MainGui.Add("Text", "x390 y382 w1 h24 Background46536A")
 
@@ -4764,6 +4768,16 @@ AsyncHttpRequest(method, url, func?, headers?)
 	req.send()
 }
 
+
+nm_UpdateFooterFieldIndex() {
+	global MainGui, CurrentFieldNum, FieldName1, FieldName2, FieldName3
+	fieldCount := 0
+	for fieldName in [FieldName1, FieldName2, FieldName3]
+		if (fieldName != "None")
+			fieldCount += 1
+	try MainGui["CurrentFieldIndex"].Text := Format("{:02d} / {:02d}", CurrentFieldNum, fieldCount)
+}
+
 ;current field up/down
 nm_currentFieldUp(*){
 	global CurrentField, CurrentFieldNum
@@ -4786,6 +4800,7 @@ nm_currentFieldUp(*){
 		CurrentField:=FieldName2
 	}
 	MainGui["CurrentField"].Text := CurrentField
+	nm_UpdateFooterFieldIndex()
 	IniWrite CurrentFieldNum, "settings\nm_config.ini", "Gather", "CurrentFieldNum"
 }
 nm_currentFieldDown(*){
@@ -4811,6 +4826,7 @@ nm_currentFieldDown(*){
 		CurrentField:=FieldName1
 	}
 	MainGui["CurrentField"].Text := CurrentField
+	nm_UpdateFooterFieldIndex()
 	IniWrite CurrentFieldNum, "settings\nm_config.ini", "Gather", "CurrentFieldNum"
 }
 
@@ -4892,6 +4908,7 @@ nm_FieldSelect1(GuiCtrl?, *){
 	CurrentFieldNum:=1
 	IniWrite CurrentFieldNum, "settings\nm_config.ini", "Gather", "CurrentFieldNum"
 	MainGui["CurrentField"].Text := FieldName1
+	nm_UpdateFooterFieldIndex()
 	CurrentField:=FieldName1
 	nm_WebhookEasterEgg()
 }
@@ -4927,6 +4944,7 @@ nm_FieldSelect2(GuiCtrl?, *){
 		CurrentFieldNum:=1
 		IniWrite CurrentFieldNum, "settings\nm_config.ini", "Gather", "CurrentFieldNum"
 		MainGui["CurrentField"].Text := FieldName1
+	nm_UpdateFooterFieldIndex()
 		CurrentField:=FieldName1
 		MainGui["FieldPattern2"].Enabled := 0
 		MainGui["FieldPatternSize2UpDown"].Enabled := 0
@@ -4989,6 +5007,7 @@ nm_FieldSelect3(GuiCtrl?, *){
 		CurrentFieldNum:=1
 		IniWrite CurrentFieldNum, "settings\nm_config.ini", "Gather", "CurrentFieldNum"
 		MainGui["CurrentField"].Text := FieldName1
+	nm_UpdateFooterFieldIndex()
 		CurrentField:=FieldName1
 		MainGui["FieldPattern3"].Enabled := 0
 		MainGui["FieldPatternSize3UpDown"].Enabled := 0
