@@ -2562,66 +2562,66 @@ MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", "Natr
 ; Custom dark theme for the main Natro Macro window.
 MainGui.BackColor := "171B26"
 WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
-MainGui.Show("x" GuiX " y" GuiY " w650 h300")
+MainGui.Show("x" GuiX " y" GuiY " w800 h460")
 SetLoadingProgress(percent) => MainGui.Title := "Natro Macro (Loading " Round(percent) "%)"
 MainGui.OnEvent("Close", (*) => ExitApp())
 MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 ; Dedicated footer rail separates navigation/content from live status and macro actions.
-MainGui.Add("Text", "x0 y239 w650 h1 0x7")
-MainGui.Add("Text", "x0 y240 w650 h60 Background202735")
+MainGui.Add("Text", "x0 y379 w800 h1 0x7")
+MainGui.Add("Text", "x0 y380 w800 h80 Background202735")
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x8 y244 w48 -Wrap +BackgroundTrans c9AA7B8", "FIELD")
-MainGui.Add("Text", "x320 y244 w48 +BackgroundTrans c9AA7B8", "STATUS")
+MainGui.Add("Text", "x8 y384 w48 -Wrap +BackgroundTrans c9AA7B8", "FIELD")
+MainGui.Add("Text", "x360 y384 w48 +BackgroundTrans c9AA7B8", "STATUS")
 MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
-MainGui.Add("Button", "x59 y242 w18 h18 vcurrentFieldUp Disabled", "‹").OnEvent("Click", nm_currentFieldUp)
-MainGui.Add("Button", "x79 y242 w18 h18 vcurrentFieldDown Disabled", "›").OnEvent("Click", nm_currentFieldDown)
-MainGui.Add("Text", "x101 y242 w92 h20 +center +BackgroundTrans +border vCurrentField", CurrentField:=FieldName%CurrentFieldNum%)
-MainGui.Add("Text", "x370 y242 w270 h20 +BackgroundTrans +border vstate", "Startup: UI")
+MainGui.Add("Button", "x59 y382 w18 h18 vcurrentFieldUp Disabled", "‹").OnEvent("Click", nm_currentFieldUp)
+MainGui.Add("Button", "x79 y382 w18 h18 vcurrentFieldDown Disabled", "›").OnEvent("Click", nm_currentFieldDown)
+MainGui.Add("Text", "x101 y382 w110 h22 +center +BackgroundTrans +border vCurrentField", CurrentField:=FieldName%CurrentFieldNum%)
+MainGui.Add("Text", "x410 y382 w370 h22 +BackgroundTrans +border vstate", "Startup: UI")
 
 ; version label and links
-(GuiCtrl := MainGui.Add("Text", "x590 y278 vVersionText", "v" versionID)).OnEvent("Click", nm_showAdvancedSettings), GuiCtrl.Move(644 - (VersionWidth := TextExtent("v" VersionID, GuiCtrl)))
+(GuiCtrl := MainGui.Add("Text", "x590 y278 vVersionText", "v" versionID)).OnEvent("Click", nm_showAdvancedSettings), GuiCtrl.Move(794 - (VersionWidth := TextExtent("v" VersionID, GuiCtrl)))
 hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["warninggui"])
-MainGui.Add("Picture", "+BackgroundTrans x632 y278 w14 h14 Hidden vImageUpdateLink", "HBITMAP:*" hBM).OnEvent("Click", nm_AutoUpdateGUI)
+MainGui.Add("Picture", "+BackgroundTrans x782 y438 w14 h14 Hidden vImageUpdateLink", "HBITMAP:*" hBM).OnEvent("Click", nm_AutoUpdateGUI)
 DllCall("DeleteObject", "Ptr", hBM)
 hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["githubgui"])
-MainGui.Add("Picture", "+BackgroundTrans x" 644-VersionWidth-23 " y276 w18 h18 vImageGitHubLink", "HBITMAP:*" hBM)
+MainGui.Add("Picture", "+BackgroundTrans x" 794-VersionWidth-23 " y436 w18 h18 vImageGitHubLink", "HBITMAP:*" hBM)
 DllCall("DeleteObject", "Ptr", hBM)
 pBM := Gdip_BitmapConvertGray(bitmaps["discordgui"]), hBM := Gdip_CreateHBITMAPFromBitmap(pBM)
-MainGui.Add("Picture", "+BackgroundTrans x" 644-VersionWidth-48 " y277 w21 h16 vImageDiscordLink", "HBITMAP:*" hBM)
+MainGui.Add("Picture", "+BackgroundTrans x" 794-VersionWidth-48 " y437 w21 h16 vImageDiscordLink", "HBITMAP:*" hBM)
 Gdip_DisposeImage(pBM), DllCall("DeleteObject", "Ptr", hBM)
 
 ; compact flat action controls (Static + SS_NOTIFY) keep the original handlers and hotkeys.
 ; Separate restrained fills make the three primary actions visually distinct.
 MainGui.SetFont("s8 w700 cFFFFFF Norm", "Segoe UI")
-MainGui.Add("Text", "x5 y264 w92 h25 +0x100 +Center +0x200 Background287A55 Disabled vStartButton", "START  (" StartHotkey ")").OnEvent("Click", nm_StartButton)
+MainGui.Add("Text", "x8 y410 w92 h25 +0x100 +Center +0x200 Background287A55 Disabled vStartButton", "START  (" StartHotkey ")").OnEvent("Click", nm_StartButton)
 MainGui.SetFont("s8 w600 cE8EDF5 Norm", "Segoe UI")
-MainGui.Add("Text", "x102 y264 w92 h25 +0x100 +Center +0x200 Background30394A Disabled vPauseButton", "PAUSE  (" PauseHotkey ")").OnEvent("Click", nm_PauseButton)
+MainGui.Add("Text", "x108 y410 w92 h25 +0x100 +Center +0x200 Background30394A Disabled vPauseButton", "PAUSE  (" PauseHotkey ")").OnEvent("Click", nm_PauseButton)
 MainGui.SetFont("s8 w700 cFFFFFF Norm", "Segoe UI")
-MainGui.Add("Text", "x199 y264 w92 h25 +0x100 +Center +0x200 Background873F49 Disabled vStopButton", "STOP  (" StopHotkey ")").OnEvent("Click", nm_StopButton)
+MainGui.Add("Text", "x208 y410 w92 h25 +0x100 +Center +0x200 Background873F49 Disabled vStopButton", "STOP  (" StopHotkey ")").OnEvent("Click", nm_StopButton)
 for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend","PFieldGuidExtendMins","PFieldBoostExtend","PPopStarExtend"]
 	%v%:=0
 #include "*i %A_ScriptDir%\..\settings\personal.ahk"
 
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc","Credits"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
-(TabCtrl := MainGui.Add("Tab", "x0 y-1 w650 h240 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
+(TabCtrl := MainGui.Add("Tab", "x0 y-1 w800 h380 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
 ; The native tab strip stays underneath the custom sidebar/header overlay; its page engine remains visible and functional.
 TabCtrl.UseTab(0)
-MainGui.Add("Text", "x0 y0 w130 h239 Background202735 vSidebarBg")
-MainGui.Add("Text", "x12 y8 w106 h18 +BackgroundTrans cF2C14E vSidebarTitle", "NATRO  /  MACRO")
-MainGui.Add("Text", "x12 y28 w106 h14 +BackgroundTrans c8793A8 vSidebarSubtitle", "CONTROL PANEL")
-MainGui.Add("Text", "x10 y43 w110 h1 0x7 vSidebarDivider")
+MainGui.Add("Text", "x0 y0 w150 h379 Background202735 vSidebarBg")
+MainGui.Add("Text", "x14 y9 w122 h20 +BackgroundTrans cF2C14E vSidebarTitle", "NATRO  /  MACRO")
+MainGui.Add("Text", "x14 y31 w122 h14 +BackgroundTrans c8793A8 vSidebarSubtitle", "CONTROL PANEL")
+MainGui.Add("Text", "x12 y50 w126 h1 0x7 vSidebarDivider")
 MainGuiLayoutDone := false
 NavControls := []
 for index, tabName in TabArr
 	nm_AddNavTab(tabName)
 ; Persistent page header lives outside the tab pages; the legacy content starts below it.
-MainGui.Add("Text", "x130 y0 w520 h22 Background202735 vPageHeaderBg")
-MainGui.Add("Text", "x145 y3 w480 h18 +BackgroundTrans cF2C14E vPageTitle", "GATHER")
-MainGui.Add("Text", "x130 y22 w520 h1 0x7 vPageHeaderDivider")
-MainGui.Add("Text", "x130 y23 w520 h216 Background1D2330 vContentCanvas")
-MainGui.Add("Text", "x500 y4 w138 h14 +Right +BackgroundTrans c8793A8 vHeaderContext", "LIVE CONFIGURATION")
-MainGui.Add("Text", "x7 y49 w2 h17 BackgroundF2C14E vNavActiveBar")
+MainGui.Add("Text", "x150 y0 w650 h30 Background202735 vPageHeaderBg")
+MainGui.Add("Text", "x166 y5 w610 h20 +BackgroundTrans cF2C14E vPageTitle", "GATHER")
+MainGui.Add("Text", "x150 y30 w650 h1 0x7 vPageHeaderDivider")
+MainGui.Add("Text", "x150 y31 w650 h348 Background1D2330 vContentCanvas")
+MainGui.Add("Text", "x640 y8 w140 h14 +Right +BackgroundTrans c8793A8 vHeaderContext", "LIVE CONFIGURATION")
+MainGui.Add("Text", "x8 y58 w2 h21 BackgroundF2C14E vNavActiveBar")
 TabCtrl.UseTab("Gather")
 ; check for update
 try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
@@ -3607,8 +3607,8 @@ nm_AddNavTab(tabName) {
 	global MainGui, NavControls, TabCtrl
 	TabCtrl.UseTab(0)
 	index := NavControls.Length + 1
-	navY := 49 + (index - 1) * 19
-	nav := MainGui.Add("Text", "x8 y" navY " w114 h17 +0x100 +0x200 +Center Background252C39 cC4CBD8 vNavItem" index, tabName)
+	navY := 58 + (index - 1) * 25
+	nav := MainGui.Add("Text", "x10 y" navY " w130 h21 +0x100 +0x200 +Center Background252C39 cC4CBD8 vNavItem" index, tabName)
 	nav.OnEvent("Click", nm_NavButton.Bind(index))
 	NavControls.Push(nav)
 	return nav
@@ -3618,7 +3618,7 @@ nm_TabChanged(*) {
 	global MainGui, TabCtrl, TabArr, NavControls
 	index := TabCtrl.Value
 	try MainGui["PageTitle"].Text := StrUpper(TabArr[index])
-	try MainGui["NavActiveBar"].Move(7, 49 + (index - 1) * 19, 2, 17)
+	try MainGui["NavActiveBar"].Move(8, 58 + (index - 1) * 25, 2, 21)
 	for i, nav in NavControls {
 		if (i = index)
 			nav.Opt("Background34415A cF2C14E")
@@ -3653,7 +3653,7 @@ nm_LayoutMainGui(){
 			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
 			; Shift all legacy page controls, including the original leftmost column.
 			if (y >= 0 && y < 239 && x >= 0 && x < 520)
-				ControlMove(x + 130, y, w, h, hwnd, "ahk_id " MainGui.Hwnd)
+				ControlMove(Round(150 + x * 1.3), Round(y * 1.45), Round(w * 1.3), Round(h * 1.35), hwnd, "ahk_id " MainGui.Hwnd)
 		}
 	}
 	SetControlDelay(oldControlDelay)
@@ -10115,7 +10115,7 @@ nm_AdvancedGUI(init:=0){
 			try {
 				ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
 				if (y >= 0 && y < 239 && x >= 0 && x < 520)
-					ControlMove(x + 130, y, w, h, hwnd, "ahk_id " MainGui.Hwnd)
+					ControlMove(Round(150 + x * 1.3), Round(y * 1.45), Round(w * 1.3), Round(h * 1.35), hwnd, "ahk_id " MainGui.Hwnd)
 			}
 		}
 		SetControlDelay(oldControlDelay)
