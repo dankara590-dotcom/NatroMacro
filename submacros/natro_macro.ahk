@@ -110,7 +110,7 @@ OnMessage(0x5558, nm_AmuletPrompt)
 OnMessage(0x5559, nm_FindItem)
 OnMessage(0x5560, nm_copyDebugLog)
 OnMessage(0x0020, nm_WM_SETCURSOR)
-OnMessage(0x0111, nm_WM_COMMAND_SOUND)
+OnMessage(0x0202, nm_WM_LBUTTONUP_SOUND)
 
 ; set version identifier
 VersionID := "1.1.2"
@@ -2700,11 +2700,12 @@ SetLoadingProgress(6)
 (GuiCtrl := MainGui.Add("DropDownList", "xp yp+60 wp Disabled vFieldName3", ["None"])).Add(fieldnamelist), GuiCtrl.Text := FieldName3, GuiCtrl.OnEvent("Change", nm_FieldSelect3)
 SetLoadingProgress(9)
 
-hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["savefielddisabled"])
-MainGui.Add("Picture", "x2 y86 w18 h18 Disabled vSaveFieldDefault1", "HBITMAP:*" hBM).OnEvent("Click", nm_SaveFieldDefault)
-MainGui.Add("Picture", "xp yp+60 wp hp Disabled vSaveFieldDefault2", "HBITMAP:*" hBM).OnEvent("Click", nm_SaveFieldDefault)
-MainGui.Add("Picture", "xp yp+60 wp hp Disabled vSaveFieldDefault3", "HBITMAP:*" hBM).OnEvent("Click", nm_SaveFieldDefault)
-DllCall("DeleteObject", "ptr", hBM)
+; Crisp save/download glyphs replace the legacy bitmap artwork.
+MainGui.SetFont("s12 c667085", "Segoe MDL2 Assets")
+MainGui.Add("Text", "x2 y86 w18 h18 +0x100 +0x200 +Center +BackgroundTrans Disabled vSaveFieldDefault1", Chr(0xE896)).OnEvent("Click", nm_SaveFieldDefault)
+MainGui.Add("Text", "xp yp+60 wp hp +0x100 +0x200 +Center +BackgroundTrans Disabled vSaveFieldDefault2", Chr(0xE896)).OnEvent("Click", nm_SaveFieldDefault)
+MainGui.Add("Text", "xp yp+60 wp hp +0x100 +0x200 +Center +BackgroundTrans Disabled vSaveFieldDefault3", Chr(0xE896)).OnEvent("Click", nm_SaveFieldDefault)
+MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 
 (GuiCtrl := MainGui.Add("CheckBox", "x65 y83 w50 +Center Disabled vFieldDriftCheck1 Checked" FieldDriftCheck1, "Drift`nComp")).Section := "Gather", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "xp yp+60 wp +Center Disabled vFieldDriftCheck2 Checked" FieldDriftCheck2, "Drift`nComp")).Section := "Gather", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3713,27 +3714,18 @@ nm_TabChanged(*) {
 }
 
 nm_NavButton(index, GuiCtrl, *) {
-	global TabCtrl, MainGui, GuiTransparency, TabFadeCurrent, TabFadeTarget, TabFadeTimer
+	global TabCtrl, MainGui
 	if (TabCtrl.Value = index)
 		return
-	; A very short, low-contrast fade masks the native tab-page redraw without hiding the window.
-	baseAlpha := Max(0, 255 - Floor(GuiTransparency * 2.55))
-	TabFadeCurrent := Max(0, baseAlpha - 30)
-	TabFadeTarget := baseAlpha
-	if !IsSet(TabFadeTimer)
-		TabFadeTimer := nm_TabFadeTick
-	WinSetTransparent TabFadeCurrent, MainGui
-	TabCtrl.Choose(index)
-	nm_TabChanged()
-	SetTimer(TabFadeTimer, 8)
-}
-
-nm_TabFadeTick(*) {
-	global MainGui, TabFadeCurrent, TabFadeTarget, TabFadeTimer
-	TabFadeCurrent := Min(TabFadeTarget, TabFadeCurrent + 8)
-	WinSetTransparent TabFadeCurrent, MainGui
-	if (TabFadeCurrent >= TabFadeTarget)
-		SetTimer(TabFadeTimer, 0)
+	; Pause painting while the native tab page switches, then redraw the complete page once.
+	DllCall("SendMessageW", "Ptr", MainGui.Hwnd, "UInt", 0x000B, "Ptr", 0, "Ptr", 0)
+	try {
+		TabCtrl.Choose(index)
+		nm_TabChanged()
+	} finally {
+		DllCall("SendMessageW", "Ptr", MainGui.Hwnd, "UInt", 0x000B, "Ptr", 1, "Ptr", 0)
+		DllCall("RedrawWindow", "Ptr", MainGui.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
+	}
 }
 
 nm_AdvanceNavIndicator(*) {
@@ -3747,13 +3739,13 @@ nm_AdvanceNavIndicator(*) {
 	MainGui["NavActiveBar"].Move(7, Round(NavIndicatorY), 3, 23)
 }
 
-; Play a quiet 30 ms synthesized UI tick for native buttons, pictures and clickable text icons.
-nm_WM_COMMAND_SOUND(wParam, lParam, msg, hwnd) {
+; Play one quiet synthesized tick after a left-click on any child control in the main HUD.
+nm_WM_LBUTTONUP_SOUND(wParam, lParam, msg, hwnd) {
 	global MainGui
-	if (!IsSet(MainGui) || !lParam || ((wParam >> 16) & 0xFFFF) != 0)
+	if (!IsSet(MainGui) || !hwnd || hwnd = MainGui.Hwnd)
 		return
 	try {
-		if (DllCall("GetAncestor", "Ptr", lParam, "UInt", 2, "Ptr") = MainGui.Hwnd)
+		if (DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr") = MainGui.Hwnd)
 			nm_PlayUIClick()
 	}
 }
@@ -3904,7 +3896,6 @@ nm_LockTabs(lock:=1){
 }
 nm_TabGatherLock(){
 	global
-	local hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["savefielddisabled"])
 	MainGui["FieldName1"].Enabled := 0
 	MainGui["FieldPattern1"].Enabled := 0
 	MainGui["FieldPatternSize1UpDown"].Enabled := 0
@@ -3926,8 +3917,7 @@ nm_TabGatherLock(){
 	MainGui["FDCHelp1"].Enabled := 0
 	MainGui["CopyGather1"].Enabled := 0
 	MainGui["PasteGather1"].Enabled := 0
-	MainGui["SaveFieldDefault1"].Enabled := 0
-	MainGui["SaveFieldDefault1"].Value := "HBITMAP:*" hBM
+	nm_SetSaveFieldIcon(1, false)
 	MainGui["FieldName2"].Enabled := 0
 	MainGui["FieldPattern2"].Enabled := 0
 	MainGui["FieldPatternSize2UpDown"].Enabled := 0
@@ -3949,8 +3939,7 @@ nm_TabGatherLock(){
 	MainGui["FDCHelp2"].Enabled := 0
 	MainGui["CopyGather2"].Enabled := 0
 	MainGui["PasteGather2"].Enabled := 0
-	MainGui["SaveFieldDefault2"].Enabled := 0
-	MainGui["SaveFieldDefault2"].Value := "HBITMAP:*" hBM
+	nm_SetSaveFieldIcon(2, false)
 	MainGui["FieldName3"].Enabled := 0
 	MainGui["FieldPattern3"].Enabled := 0
 	MainGui["FieldPatternSize3UpDown"].Enabled := 0
@@ -3972,12 +3961,10 @@ nm_TabGatherLock(){
 	MainGui["FDCHelp3"].Enabled := 0
 	MainGui["CopyGather3"].Enabled := 0
 	MainGui["PasteGather3"].Enabled := 0
-	MainGui["SaveFieldDefault3"].Enabled := 0
-	MainGui["SaveFieldDefault3"].Value := "HBITMAP:*" hBM
+	nm_SetSaveFieldIcon(3, false)
 }
 nm_TabGatherUnLock(){
 	global
-	local hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["savefield"])
 	MainGui["FieldName1"].Enabled := 1
 	MainGui["FieldName2"].Enabled := 1
 	MainGui["FieldPattern1"].Enabled := 1
@@ -4001,8 +3988,7 @@ nm_TabGatherUnLock(){
 	MainGui["CopyGather1"].Enabled := 1
 	MainGui["PasteGather1"].Enabled := 1
 	MainGui["PasteGather2"].Enabled := 1
-	MainGui["SaveFieldDefault1"].Enabled := 1
-	MainGui["SaveFieldDefault1"].Value := "HBITMAP:*" hBM
+	nm_SetSaveFieldIcon(1, true)
 	if(FieldName2!="none"){
 		MainGui["FieldName3"].Enabled := 1
 		MainGui["FieldPattern2"].Enabled := 1
@@ -4025,8 +4011,7 @@ nm_TabGatherUnLock(){
 		MainGui["FDCHelp2"].Enabled := 1
 		MainGui["CopyGather2"].Enabled := 1
 		MainGui["PasteGather3"].Enabled := 1
-		MainGui["SaveFieldDefault2"].Enabled := 1
-		MainGui["SaveFieldDefault2"].Value := "HBITMAP:*" hBM
+		nm_SetSaveFieldIcon(2, true)
 	}
 	if(FieldName3!="none"){
 		MainGui["FieldPattern3"].Enabled := 1
@@ -4048,11 +4033,9 @@ nm_TabGatherUnLock(){
 		MainGui["FSL3Right"].Enabled := 1
 		MainGui["FDCHelp3"].Enabled := 1
 		MainGui["CopyGather3"].Enabled := 1
-		MainGui["SaveFieldDefault3"].Enabled := 1
-		MainGui["SaveFieldDefault3"].Value := "HBITMAP:*" hBM
+		nm_SetSaveFieldIcon(3, true)
 	}
-	DllCall("DeleteObject", "ptr", hBM)
-}
+ }
 nm_TabCollectLock(){
 	global
 	;collect
@@ -4823,7 +4806,6 @@ nm_FieldSelect1(GuiCtrl?, *){
 }
 nm_FieldSelect2(GuiCtrl?, *){
 	global
-	local hBM
 	if IsSet(GuiCtrl)
 		FieldName2 := MainGui["FieldName2"].Text
 	if(FieldName2!="none"){
@@ -4848,10 +4830,7 @@ nm_FieldSelect2(GuiCtrl?, *){
 		MainGui["FDCHelp2"].Enabled := 1
 		MainGui["CopyGather2"].Enabled := 1
 		MainGui["PasteGather3"].Enabled := 1
-		MainGui["SaveFieldDefault2"].Enabled := 1
-		hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["savefield"])
-		MainGui["SaveFieldDefault2"].Value := "HBITMAP:*" hBM
-		DllCall("DeleteObject", "ptr", hBM)
+		nm_SetSaveFieldIcon(2, true)
 	} else {
 		FieldName1 := MainGui["FieldName1"].Text
 		CurrentFieldNum:=1
@@ -4878,10 +4857,7 @@ nm_FieldSelect2(GuiCtrl?, *){
 		MainGui["FDCHelp2"].Enabled := 0
 		MainGui["CopyGather2"].Enabled := 0
 		MainGui["PasteGather3"].Enabled := 0
-		MainGui["SaveFieldDefault2"].Enabled := 0
-		hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["savefielddisabled"])
-		MainGui["SaveFieldDefault2"].Value := "HBITMAP:*" hBM
-		DllCall("DeleteObject", "ptr", hBM)
+		nm_SetSaveFieldIcon(2, false)
 		MainGui["FieldName3"].Text := "None"
 		MainGui["FieldName3"].Enabled := 0
 		nm_fieldSelect3(1)
@@ -4894,7 +4870,6 @@ nm_FieldSelect2(GuiCtrl?, *){
 }
 nm_FieldSelect3(GuiCtrl?, *){
 	global
-	local hBM
 	if IsSet(GuiCtrl)
 		FieldName3 := MainGui["FieldName3"].Text
 	if(FieldName3!="none"){
@@ -4917,10 +4892,7 @@ nm_FieldSelect3(GuiCtrl?, *){
 		MainGui["FSL3Right"].Enabled := 1
 		MainGui["FDCHelp3"].Enabled := 1
 		MainGui["CopyGather3"].Enabled := 1
-		MainGui["SaveFieldDefault3"].Enabled := 1
-		hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["savefield"])
-		MainGui["SaveFieldDefault3"].Value := "HBITMAP:*" hBM
-		DllCall("DeleteObject", "ptr", hBM)
+		nm_SetSaveFieldIcon(3, true)
 	} else {
 		FieldName1 := MainGui["FieldName1"].Text
 		CurrentFieldNum:=1
@@ -4946,10 +4918,7 @@ nm_FieldSelect3(GuiCtrl?, *){
 		MainGui["FSL3Right"].Enabled := 0
 		MainGui["FDCHelp3"].Enabled := 0
 		MainGui["CopyGather3"].Enabled := 0
-		MainGui["SaveFieldDefault3"].Enabled := 0
-		hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["savefielddisabled"])
-		MainGui["SaveFieldDefault3"].Value := "HBITMAP:*" hBM
-		DllCall("DeleteObject", "ptr", hBM)
+		nm_SetSaveFieldIcon(3, false)
 	}
 	if IsSet(GuiCtrl) {
 		nm_FieldDefaults(3)
@@ -5142,6 +5111,13 @@ nm_FieldSprinklerLoc(GuiCtrl, *){
 
 	MainGui["FieldSprinklerLoc" index].Text := FieldSprinklerLoc%index% := val[(GuiCtrl.Name = "FSL" index "Right") ? (Mod(i, l) + 1) : (Mod(l + i - 2, l) + 1)]
 	IniWrite FieldSprinklerLoc%index%, "settings\nm_config.ini", "Gather", "FieldSprinklerLoc" index
+}
+nm_SetSaveFieldIcon(index, enabled) {
+	global MainGui
+	ctrl := MainGui["SaveFieldDefault" index]
+	ctrl.Enabled := enabled
+	ctrl.SetFont(enabled ? "cF2C14E" : "c667085", "Segoe MDL2 Assets")
+	ctrl.Redraw()
 }
 nm_SaveFieldDefault(GuiCtrl, *){
 	global
