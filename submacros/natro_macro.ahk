@@ -2562,13 +2562,13 @@ MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", "Natr
 ; Custom dark theme for the main Natro Macro window.
 MainGui.BackColor := "171B26"
 WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
-MainGui.Show("x" GuiX " y" GuiY " w650 h294")
+MainGui.Show("x" GuiX " y" GuiY " w650 h300")
 SetLoadingProgress(percent) => MainGui.Title := "Natro Macro (Loading " Round(percent) "%)"
 MainGui.OnEvent("Close", (*) => ExitApp())
 MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 ; Dedicated footer rail separates navigation/content from live status and macro actions.
 MainGui.Add("Text", "x0 y239 w650 h1 0x7")
-MainGui.Add("Text", "x0 y240 w650 h54 Background202735")
+MainGui.Add("Text", "x0 y240 w650 h60 Background202735")
 MainGui.SetFont("w700")
 MainGui.Add("Text", "x8 y244 w48 -Wrap +BackgroundTrans c9AA7B8", "FIELD")
 MainGui.Add("Text", "x320 y244 w48 +BackgroundTrans c9AA7B8", "STATUS")
