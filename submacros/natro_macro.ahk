@@ -111,6 +111,8 @@ OnMessage(0x5559, nm_FindItem)
 OnMessage(0x5560, nm_copyDebugLog)
 OnMessage(0x0020, nm_WM_SETCURSOR)
 OnMessage(0x0111, nm_WM_COMMAND_SOUND)
+OnMessage(0x0200, nm_WM_MOUSEMOVE)
+OnMessage(0x02A3, nm_WM_MOUSELEAVE)
 
 ; set version identifier
 VersionID := "1.1.2"
@@ -2634,6 +2636,7 @@ MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x12 y50 w126 h1 0x7 vSidebarDivider")
 MainGuiLayoutDone := false
 NavControls := []
+NavHoveredIndex := 0, NavTrackHwnd := 0
 for index, tabName in TabArr
 	nm_AddNavTab(tabName)
 ; Persistent page header lives outside the tab pages; the legacy content starts below it.
@@ -3672,6 +3675,78 @@ nm_AddNavTab(tabName) {
 	MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 	NavControls.Push({Icon: icon, Label: nav})
 	return nav
+}
+
+
+nm_NavIndexFromHwnd(hwnd) {
+	global NavControls
+	if (!IsSet(NavControls) || !hwnd)
+		return 0
+	for index, nav in NavControls
+		if (hwnd = nav.Icon.Hwnd || hwnd = nav.Label.Hwnd)
+			return index
+	return 0
+}
+
+nm_SetNavHover(index, hovered) {
+	global NavControls, TabCtrl
+	if (!index || index = TabCtrl.Value)
+		return
+	nav := NavControls[index]
+	if (hovered) {
+		nav.Icon.Opt("Background30394A cF2C14E")
+		nav.Label.Opt("Background30394A cFFFFFF")
+	} else {
+		nav.Icon.Opt("Background252C39 c8793A8")
+		nav.Label.Opt("Background252C39 cC4CBD8")
+	}
+}
+
+nm_WM_MOUSEMOVE(wParam, lParam, msg, hwnd) {
+	global NavHoveredIndex, NavTrackHwnd
+	index := nm_NavIndexFromHwnd(hwnd)
+	if (!index) {
+		if (NavHoveredIndex)
+			nm_SetNavHover(NavHoveredIndex, false)
+		NavHoveredIndex := 0
+		NavTrackHwnd := 0
+		return
+	}
+	if (hwnd != NavTrackHwnd) {
+		tracker := Buffer((A_PtrSize = 8) ? 24 : 16, 0)
+		NumPut("UInt", tracker.Size, tracker, 0)
+		NumPut("UInt", 0x00000002, tracker, 4) ; TME_LEAVE
+		NumPut("Ptr", hwnd, tracker, 8)
+		NumPut("UInt", 0, tracker, 8 + A_PtrSize)
+		try DllCall("TrackMouseEvent", "Ptr", tracker)
+		NavTrackHwnd := hwnd
+	}
+	if (index != NavHoveredIndex) {
+		if (NavHoveredIndex)
+			nm_SetNavHover(NavHoveredIndex, false)
+		NavHoveredIndex := index
+		nm_SetNavHover(index, true)
+	}
+}
+
+nm_WM_MOUSELEAVE(wParam, lParam, msg, hwnd) {
+	global NavHoveredIndex, NavTrackHwnd
+	MouseGetPos(,,, &underHwnd, 2)
+	index := nm_NavIndexFromHwnd(underHwnd)
+	if (index) {
+		if (index != NavHoveredIndex) {
+			if (NavHoveredIndex)
+				nm_SetNavHover(NavHoveredIndex, false)
+			NavHoveredIndex := index
+			nm_SetNavHover(index, true)
+		}
+	} else {
+		if (NavHoveredIndex)
+			nm_SetNavHover(NavHoveredIndex, false)
+		NavHoveredIndex := 0
+	}
+	if (hwnd = NavTrackHwnd)
+		NavTrackHwnd := 0
 }
 
 nm_TabChanged(*) {
