@@ -3857,8 +3857,16 @@ nm_NavButton(index, GuiCtrl, *) {
 	; the newly selected page on some Windows builds.
 	TabCtrl.Choose(index)
 	nm_TabChanged()
-	; Repaint the complete client area, including controls whose visibility changed.
+	; Repaint immediately, then once more after the native tab control has
+	; completed its visibility/layout notifications for the newly selected page.
 	DllCall("RedrawWindow", "Ptr", MainGui.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
+	SetTimer(nm_RedrawMainGui, -40)
+}
+
+nm_RedrawMainGui(*) {
+	global MainGui
+	if IsSet(MainGui) && WinExist("ahk_id " MainGui.Hwnd)
+		DllCall("RedrawWindow", "Ptr", MainGui.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
 }
 
 nm_AdvanceNavIndicator(*) {
