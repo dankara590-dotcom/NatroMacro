@@ -3637,6 +3637,8 @@ MainGui["StopButton"].Enabled := 1
 ; Reflow the legacy tab-page controls into a wide content canvas beside vertical navigation.
 ; Controls retain their original variables, event handlers, and tab membership.
 nm_LayoutMainGui()
+; Initialize the default Collect sub-view and its selected-state styling before first display.
+nm_CollectKillButton(MainGui["CollectSubTab"])
 nm_TabChanged()
 ; Apply the native dark theme after all main-window controls have been created.
 ApplyNatroDarkTheme()
