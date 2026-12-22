@@ -10893,6 +10893,12 @@ nm_setStats(){
 nm_setStatus(newState:=0, newObjective:=0){
 	global state, objective, StatusLogReverse, DebugLogEnabled
 	static statuslog:=[], status_number:=0
+	static statusTextColors := Map(
+		"Error", "FFC1C1", "Warning", "F0C98E", "Paused", "F0C98E",
+		"Gathering", "B9E8AD", "Begin", "B9E8AD", "Converting", "B9D8F6",
+		"Detected", "F2C14E", "Searching", "B9D8F6", "Checking", "B9D8F6",
+		"Found", "B9E8AD", "Holding", "F0C98E", "Looting", "B9E8AD"
+	)
 
 	if ((DebugLogEnabled = 1) && (statuslog.Length = 0) && FileExist("settings\debug_log.txt")) {
 		txt := FileOpen("settings\debug_log.txt", "r"), c := f := 0
@@ -10924,8 +10930,11 @@ nm_setStatus(newState:=0, newObjective:=0){
 	for k,v in statuslog
 		i := ((StatusLogReverse) ? len+1-k : k), statuslogtext .= (((A_Index>1) ? "`r`n" : "") statuslog[i])
 
+	; Keep the compact footer to one line; the full details remain in Status Log.
+	footerState := InStr(stateString, "`n") ? SubStr(stateString, 1, InStr(stateString, "`n") - 1) : stateString
 	try {
-		MainGui["state"].Text := stateString
+		MainGui["state"].Text := footerState
+		MainGui["state"].Opt("c" statusTextColors.Get(newState ? newState : state, "E8EDF5"))
 		MainGui["statuslog"].Text := statuslogtext
 	}
 
