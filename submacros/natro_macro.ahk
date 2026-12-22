@@ -23226,11 +23226,21 @@ ApplyNatroDarkTheme() {
 		try DllCall("uxtheme\#133", "Ptr", hwnd, "Int", 1, "Int")
 		try DllCall("uxtheme\SetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
 		className := Buffer(128, 0)
-		if (DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64) && StrGet(className) = "Button") {
+		if DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64) {
+			controlClass := StrGet(className)
 			getStyle := (A_PtrSize = 8) ? "GetWindowLongPtr" : "GetWindowLong"
 			setStyle := (A_PtrSize = 8) ? "SetWindowLongPtr" : "SetWindowLong"
-			style := DllCall(getStyle, "Ptr", hwnd, "Int", -16, "Ptr")
-			DllCall(setStyle, "Ptr", hwnd, "Int", -16, "Ptr", style | 0x8000, "Ptr")
+			if (controlClass = "Button") {
+				; Flat native buttons keep their original click handlers and enabled states.
+				style := DllCall(getStyle, "Ptr", hwnd, "Int", -16, "Ptr")
+				DllCall(setStyle, "Ptr", hwnd, "Int", -16, "Ptr", style | 0x8000, "Ptr")
+			} else if (controlClass = "Edit" || controlClass = "ComboBox") {
+				; Replace the heavy sunken 3D edge with a light static edge.
+				exStyle := DllCall(getStyle, "Ptr", hwnd, "Int", -20, "Ptr")
+				exStyle := (exStyle & ~0x200) | 0x20000
+				DllCall(setStyle, "Ptr", hwnd, "Int", -20, "Ptr", exStyle, "Ptr")
+				DllCall("SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x27)
+			}
 		}
 		try DllCall("RedrawWindow", "Ptr", hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
 	}
