@@ -4586,12 +4586,13 @@ nm_TabPlantersUnLock(){
 	MainGui["NPRight"].Enabled := 1
 	MainGui["NP1Left"].Enabled := 1
 	MainGui["NP1Right"].Enabled := 1
-	nm_NectarPriority()
 	MainGui["N1MinPercentUpDown"].Enabled := 1
 	MainGui["N2MinPercentUpDown"].Enabled := 1
 	MainGui["N3MinPercentUpDown"].Enabled := 1
 	MainGui["N4MinPercentUpDown"].Enabled := 1
 	MainGui["N5MinPercentUpDown"].Enabled := 1
+	; Reapply priority-dependent enabled states after the base unlock.
+	nm_NectarPriority()
 	MainGui["MaxAllowedPlanters"].Enabled := 1
 	MainGui["AutomaticHarvestInterval"].Enabled := 1
 	MainGui["HarvestFullGrown"].Enabled := 1
