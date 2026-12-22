@@ -2612,12 +2612,8 @@ MainGui.Add("Text", "x12 y8 w106 h18 +BackgroundTrans cF2C14E vSidebarTitle", "N
 MainGui.Add("Text", "x12 y28 w106 h14 +BackgroundTrans c8793A8", "CONTROL PANEL")
 MainGui.Add("Text", "x10 y43 w110 h1 0x7 vSidebarDivider")
 NavControls := []
-for index, tabName in TabArr {
-	navY := 49 + (index - 1) * 19
-	nav := MainGui.Add("Text", "x8 y" navY " w114 h17 +0x100 +0x200 +Center Background252C39 cC4CBD8 vNavItem" index, tabName)
-	nav.OnEvent("Click", nm_NavButton.Bind(index))
-	NavControls.Push(nav)
-}
+for index, tabName in TabArr
+	nm_AddNavTab(tabName)
 ; Persistent page header lives outside the tab pages; the legacy content starts below it.
 MainGui.Add("Text", "x130 y0 w520 h22 Background202735 vPageHeaderBg")
 MainGui.Add("Text", "x145 y3 w480 h18 +BackgroundTrans cF2C14E vPageTitle", "GATHER")
@@ -3604,6 +3600,16 @@ if (A_Args.Has(1) && (A_Args[1] = 1)){
 }
 
 return
+
+nm_AddNavTab(tabName) {
+	global MainGui, NavControls
+	index := NavControls.Length + 1
+	navY := 49 + (index - 1) * 19
+	nav := MainGui.Add("Text", "x8 y" navY " w114 h17 +0x100 +0x200 +Center Background252C39 cC4CBD8 vNavItem" index, tabName)
+	nav.OnEvent("Click", nm_NavButton.Bind(index))
+	NavControls.Push(nav)
+	return nav
+}
 
 nm_TabChanged(*) {
 	global MainGui, TabCtrl, TabArr, NavControls
@@ -10030,6 +10036,7 @@ nm_showAdvancedSettings(*){
 		if (++i >= 7)
 		{
 			TabCtrl.Add(["Advanced"])
+			nm_AddNavTab("Advanced")
 			nm_AdvancedGUI(1), i := 0
 		}
 	}
@@ -10081,6 +10088,7 @@ nm_AdvancedGUI(init:=0){
 	if (init = 1)
 	{
 		TabCtrl.Choose("Advanced")
+		nm_TabChanged()
 		IniWrite (BuffDetectReset := 1), "settings\nm_config.ini", "Settings", "BuffDetectReset"
 		MsgBox "
 		(
