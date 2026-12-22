@@ -3650,14 +3650,14 @@ nm_AddNavTab(tabName) {
 	global MainGui, NavControls, TabCtrl
 	static iconGlyphs := Map(
 		"Gather", 0xE707,         ; Map pin
-		"Collect/Kill", 0xE7E6,   ; Broom
+		"Collect/Kill", 0xEBE8,   ; Bug
 		"Boost", 0xE945,          ; Lightning
 		"Quests", 0xE73A,         ; Checklist
 		"Planters", 0xE8BE,       ; Leaf
-		"Status", 0xE930,         ; Status check
+		"Status", 0xE930,         ; Completed
 		"Settings", 0xE713,       ; Settings
 		"Misc", 0xE712,           ; More
-		"Advanced", 0xE943        ; Developer tools
+		"Advanced", 0xE943        ; Code
 	)
 	TabCtrl.UseTab(0)
 	index := NavControls.Length + 1
