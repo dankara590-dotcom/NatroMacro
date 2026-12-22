@@ -3751,7 +3751,20 @@ nm_WM_LBUTTONUP_SOUND(wParam, lParam, msg, hwnd) {
 	if (!IsSet(MainGui) || !hwnd || hwnd = MainGui.Hwnd)
 		return
 	try {
-		if (DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr") = MainGui.Hwnd)
+		if (DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr") != MainGui.Hwnd)
+			return
+		className := Buffer(128, 0)
+		if !DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64)
+			return
+		controlClass := StrGet(className)
+		getStyle := (A_PtrSize = 8) ? "GetWindowLongPtr" : "GetWindowLong"
+		style := DllCall(getStyle, "Ptr", hwnd, "Int", -16, "Ptr")
+		isClickableStatic := (controlClass = "Static" && (style & 0x100))
+		isInteractiveControl := controlClass = "Button" || controlClass = "ComboBox"
+			|| controlClass = "Edit" || controlClass = "msctls_updown32"
+			|| controlClass = "msctls_trackbar32" || controlClass = "SysListView32"
+			|| controlClass = "SysTreeView32" || controlClass = "ListBox"
+		if (isClickableStatic || isInteractiveControl)
 			nm_PlayUIClick()
 	}
 }
