@@ -7261,11 +7261,15 @@ nm_NectarPriority(GuiCtrl?, *){
 				}
 			}
 			break
-		} else if (A_Index < 5) {
-			j := n + 1
-			MainGui["NP" j "Left"].Enabled := 1
-			MainGui["NP" j "Right"].Enabled := 1
-			MainGui["N" j "MinPercentUpDown"].Enabled := 1
+		} else {
+			; A valid nectar always re-enables its own minimum-percent control.
+			MainGui["N" n "MinPercentUpDown"].Enabled := 1
+			if (A_Index < 5) {
+				j := n + 1
+				MainGui["NP" j "Left"].Enabled := 1
+				MainGui["NP" j "Right"].Enabled := 1
+				MainGui["N" j "MinPercentUpDown"].Enabled := 1
+			}
 		}
 	}
 
