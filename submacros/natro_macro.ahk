@@ -2557,6 +2557,7 @@ nm_MajorUpdateHelp(*)
 ; CREATE GUI
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 OnExit(GetOut)
+EnableNatroDarkMode()
 MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", "Natro Macro (Loading 0%)")
 ; Custom dark theme for the main Natro Macro window.
 MainGui.BackColor := "171B26"
@@ -23034,35 +23035,38 @@ nm_UpdateGUIVar(var)
 
 
 ; Apply Windows dark-mode styling to the main window and its native controls.
+; Enable Windows' supported immersive dark-mode preference before creating controls.
+EnableNatroDarkMode() {
+	try DllCall("uxtheme\#135", "Int", 2, "Int") ; SetPreferredAppMode(ForceDark)
+	try DllCall("uxtheme\#104") ; RefreshImmersiveColorPolicyState
+}
+
 ApplyNatroDarkTheme() {
 	global MainGui
-	try {
-		; Dark title bar, subtle border, and rounded window corners (Windows 11).
-		for attr, value in Map(20, 1, 33, 2, 34, 0x292F3D, 35, 0x171B26, 36, 0xE8EDF5) {
+	; Allow dark mode for this top-level window (Windows 10 1903+).
+	try DllCall("uxtheme\#133", "Ptr", MainGui.Hwnd, "Int", 1, "Int")
+	try DllCall("uxtheme\#104")
+	; Dark title bar, restrained slate border, and rounded corners where supported.
+	for attr, value in Map(19, 1, 20, 1, 33, 2, 34, 0x292F3D, 35, 0x171B26, 36, 0xE8EDF5) {
+		try {
 			buf := Buffer(4, 0)
 			NumPut("UInt", value, buf)
 			DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", MainGui.Hwnd, "UInt", attr, "Ptr", buf, "UInt", 4)
 		}
-	} catch {
-		; Older Windows versions may not support every DWM attribute.
 	}
-	try {
-		; Use Windows' dark control theme for tabs, buttons, lists, edits and checkboxes.
-		for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
-			DllCall("uxtheme\SetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
-			; Flatten standard push buttons so they fit the cleaner interface.
-			className := Buffer(128, 0)
-			DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64)
-			if (StrGet(className) = "Button") {
-				getStyle := (A_PtrSize = 8) ? "GetWindowLongPtr" : "GetWindowLong"
-				setStyle := (A_PtrSize = 8) ? "SetWindowLongPtr" : "SetWindowLong"
-				style := DllCall(getStyle, "Ptr", hwnd, "Int", -16, "Ptr")
-				DllCall(setStyle, "Ptr", hwnd, "Int", -16, "Ptr", style | 0x8000, "Ptr")
-				DllCall("SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x27)
-			}
+	; Apply the dark theme to every native child control, then flatten push buttons.
+	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
+		try DllCall("uxtheme\#133", "Ptr", hwnd, "Int", 1, "Int")
+		try DllCall("uxtheme\SetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
+		className := Buffer(128, 0)
+		if (DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64) && StrGet(className) = "Button") {
+			getStyle := (A_PtrSize = 8) ? "GetWindowLongPtr" : "GetWindowLong"
+			setStyle := (A_PtrSize = 8) ? "SetWindowLongPtr" : "SetWindowLong"
+			style := DllCall(getStyle, "Ptr", hwnd, "Int", -16, "Ptr")
+			DllCall(setStyle, "Ptr", hwnd, "Int", -16, "Ptr", style | 0x8000, "Ptr")
 		}
-	} catch {
-		; Keep the standard controls if the OS does not expose the dark theme.
+		try DllCall("RedrawWindow", "Ptr", hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
 	}
 	try DllCall("uxtheme\SetWindowTheme", "Ptr", MainGui.Hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
+	try DllCall("RedrawWindow", "Ptr", MainGui.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
 }
