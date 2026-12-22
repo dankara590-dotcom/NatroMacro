@@ -3417,8 +3417,8 @@ MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 ;------------------------
 TabCtrl.UseTab("Planters")
 ; Split planter configuration from cycle and harvest controls.
-nm_AddUIPanel(4, 22, 345, 215, "53647E")
-nm_AddUIPanel(355, 22, 140, 215, "F2C14E")
+nm_AddUIPanel(4, 22, 345, 215, "53647E", "PlantersConfigPanel")
+nm_AddUIPanel(355, 22, 140, 215, "F2C14E", "PlantersCyclePanel")
 MainGui.Add("Slider", "x364 y24 w130 h19 vPlanterMode Range0-2 AltSubmit Thick16 TickInterval1 Page1 Disabled", PlanterMode).OnEvent("Change", ba_PlanterSwitch)
 MainGui.Add("Text", "x366 y43 h20 cRed +Center +BackgroundTrans", "OFF")
 MainGui.Add("Text", "x410 y43 h20 c0xFF9200 +Center +BackgroundTrans", "MANUAL")
@@ -3954,7 +3954,11 @@ nm_LayoutMainGui(){
 				DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64)
 				controlClass := StrGet(className)
 				; ComboBox height also controls its native drop-down list; keep it unchanged.
-				targetHeight := (controlClass = "ComboBox") ? h : Round(h * 1.35)
+				isPlantersPanel := (hwnd = MainGui["PlantersConfigPanelBg"].Hwnd
+					|| hwnd = MainGui["PlantersConfigPanelAccent"].Hwnd
+					|| hwnd = MainGui["PlantersCyclePanelBg"].Hwnd
+					|| hwnd = MainGui["PlantersCyclePanelAccent"].Hwnd)
+				targetHeight := isPlantersPanel ? Round(h * 1.45) : (controlClass = "ComboBox") ? h : Round(h * 1.35)
 				ControlMove(Round(150 + x * 1.22), Round(y * 1.45), Round(w * 1.22), targetHeight, hwnd, "ahk_id " MainGui.Hwnd)
 			}
 		}
