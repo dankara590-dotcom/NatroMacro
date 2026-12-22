@@ -3760,7 +3760,7 @@ nm_WM_COMMAND_SOUND(wParam, lParam, msg, hwnd) {
 
 nm_PlayUIClick() {
 	static wave := nm_CreateUIClickWave()
-	DllCall("winmm\\PlaySoundW", "Ptr", wave.Ptr, "Ptr", 0, "UInt", 0x0001 | 0x0004)
+	DllCall("winmm\PlaySoundW", "Ptr", wave.Ptr, "Ptr", 0, "UInt", 0x0001 | 0x0004)
 }
 
 nm_CreateUIClickWave() {
@@ -3781,11 +3781,13 @@ nm_CreateUIClickWave() {
 	NumPut("UInt", 0x61746164, wave, 36)      ; data
 	NumPut("UInt", sampleCount * 2, wave, 40)
 	duration := sampleCount / sampleRate
+	phase := 0
 	Loop sampleCount {
 		t := (A_Index - 1) / sampleRate
 		envelope := Exp(-t * 115)
 		frequency := 1180 - (360 * t / duration)
-		sample := Round(Sin(6.28318530718 * frequency * t) * envelope * 2700)
+		phase += 6.28318530718 * frequency / sampleRate
+		sample := Round(Sin(phase) * envelope * 2700)
 		NumPut("Int16", sample, wave, 42 + (A_Index * 2))
 	}
 	return wave
