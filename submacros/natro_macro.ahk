@@ -7247,6 +7247,8 @@ nm_NectarPriority(GuiCtrl?, *){
 			}
 		}
 		if (N%n%priority = "None") {
+			; The current row has no nectar, so its minimum-percent control must be inactive too.
+			MainGui["N" n "MinPercentUpDown"].Enabled := 0
 			Loop (5 - n) {
 				j := n + A_Index
 				MainGui["NP" j "Left"].Enabled := 0
