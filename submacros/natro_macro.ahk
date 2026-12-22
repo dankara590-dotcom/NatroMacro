@@ -2619,6 +2619,9 @@ for index, tabName in TabArr
 MainGui.Add("Text", "x130 y0 w520 h22 Background202735 vPageHeaderBg")
 MainGui.Add("Text", "x145 y3 w480 h18 +BackgroundTrans cF2C14E vPageTitle", "GATHER")
 MainGui.Add("Text", "x130 y22 w520 h1 0x7 vPageHeaderDivider")
+MainGui.Add("Text", "x130 y23 w520 h216 Background1D2330 vContentCanvas")
+MainGui.Add("Text", "x500 y4 w138 h14 +Right +BackgroundTrans c8793A8 vHeaderContext", "LIVE CONFIGURATION")
+MainGui.Add("Text", "x7 y49 w2 h17 BackgroundF2C14E vNavActiveBar")
 TabCtrl.UseTab("Gather")
 ; check for update
 try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
@@ -3615,6 +3618,7 @@ nm_TabChanged(*) {
 	global MainGui, TabCtrl, TabArr, NavControls
 	index := TabCtrl.Value
 	try MainGui["PageTitle"].Text := StrUpper(TabArr[index])
+	try MainGui["NavActiveBar"].Move(7, 49 + (index - 1) * 19, 2, 17)
 	for i, nav in NavControls {
 		if (i = index)
 			nav.Opt("Background34415A cF2C14E")
@@ -3634,7 +3638,7 @@ nm_LayoutMainGui(){
 	oldControlDelay := A_ControlDelay
 	SetControlDelay(-1)
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
-		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["SidebarBg"].Hwnd || hwnd = MainGui["SidebarTitle"].Hwnd || hwnd = MainGui["SidebarSubtitle"].Hwnd || hwnd = MainGui["SidebarDivider"].Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd)
+		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["SidebarBg"].Hwnd || hwnd = MainGui["SidebarTitle"].Hwnd || hwnd = MainGui["SidebarSubtitle"].Hwnd || hwnd = MainGui["SidebarDivider"].Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd || hwnd = MainGui["ContentCanvas"].Hwnd || hwnd = MainGui["HeaderContext"].Hwnd || hwnd = MainGui["NavActiveBar"].Hwnd)
 			continue
 		isNavControl := false
 		for nav in NavControls {
