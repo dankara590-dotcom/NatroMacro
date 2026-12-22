@@ -3556,6 +3556,8 @@ MainGui.Title := "Natro Macro"
 MainGui["StartButton"].Enabled := 1
 MainGui["PauseButton"].Enabled := 1
 MainGui["StopButton"].Enabled := 1
+; Apply the native dark theme after all main-window controls have been created.
+ApplyNatroDarkTheme()
 
 ;enable hotkeys
 try {
@@ -23028,4 +23030,28 @@ nm_UpdateGUIVar(var)
 			MainGui[k].Value := %k%
 		}
 	}
+}
+
+
+; Apply Windows dark-mode styling to the main window and its native controls.
+ApplyNatroDarkTheme() {
+	global MainGui
+	try {
+		; Dark title bar, subtle border, and rounded window corners (Windows 11).
+		for attr, value in Map(20, 1, 33, 2, 34, 0x292F3D, 35, 0x171B26, 36, 0xE8EDF5) {
+			buf := Buffer(4, 0)
+			NumPut("UInt", value, buf)
+			DllCall("dwmapiDwmSetWindowAttribute", "Ptr", MainGui.Hwnd, "UInt", attr, "Ptr", buf, "UInt", 4)
+		}
+	} catch {
+		; Older Windows versions may not support every DWM attribute.
+	}
+	try {
+		; Use Windows' dark control theme for tabs, buttons, lists, edits and checkboxes.
+		for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd)
+			DllCall("uxthemeSetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
+	} catch {
+		; Keep the standard controls if the OS does not expose the dark theme.
+	}
+	try DllCall("uxtheme\SetWindowTheme", "Ptr", MainGui.Hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
 }
