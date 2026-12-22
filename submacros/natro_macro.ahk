@@ -3369,13 +3369,13 @@ TabCtrl.UseTab("Quests")
 for panel in [[5,23,150,108],[5,131,150,38],[5,170,150,68],[160,23,165,108],[160,131,165,108],[330,23,165,108],[330,131,165,108]]
 	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "596A86")
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x14 y26 w132 h18 +BackgroundTrans cCFD6E4 w700", "Polar Bear")
-MainGui.Add("Text", "x14 y134 w132 h18 +BackgroundTrans cCFD6E4 w700", "Honey Bee")
-MainGui.Add("Text", "x14 y173 w132 h18 +BackgroundTrans cCFD6E4 w700", "Settings")
-MainGui.Add("Text", "x169 y26 w147 h18 +BackgroundTrans cCFD6E4 w700", "Black Bear")
-MainGui.Add("Text", "x169 y134 w147 h18 +BackgroundTrans cCFD6E4 w700", "Brown Bear")
-MainGui.Add("Text", "x339 y26 w147 h18 +BackgroundTrans cCFD6E4 w700", "Bucko Bee")
-MainGui.Add("Text", "x339 y134 w147 h18 +BackgroundTrans cCFD6E4 w700", "Riley Bee")
+MainGui.Add("Text", "x14 y23 w60 h12 +BackgroundTrans cCFD6E4 s8 w700", "Polar Bear")
+MainGui.Add("Text", "x14 y131 w60 h12 +BackgroundTrans cCFD6E4 s8 w700", "Honey Bee")
+MainGui.Add("Text", "x14 y170 w60 h12 +BackgroundTrans cCFD6E4 s8 w700", "Settings")
+MainGui.Add("Text", "x169 y23 w66 h12 +BackgroundTrans cCFD6E4 s8 w700", "Black Bear")
+MainGui.Add("Text", "x169 y131 w66 h12 +BackgroundTrans cCFD6E4 s8 w700", "Brown Bear")
+MainGui.Add("Text", "x339 y23 w66 h12 +BackgroundTrans cCFD6E4 s8 w700", "Bucko Bee")
+MainGui.Add("Text", "x339 y131 w66 h12 +BackgroundTrans cCFD6E4 s8 w700", "Riley Bee")
 
 petalQuestDisclaimer := Msgbox.Bind(
 	"As of version 1.1.0, petal quests have been added to detection, but the macro will simply gather in the corresponding field, or the field with the highest concenctration of a specific petal color."
