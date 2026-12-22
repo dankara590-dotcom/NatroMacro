@@ -110,7 +110,7 @@ OnMessage(0x5558, nm_AmuletPrompt)
 OnMessage(0x5559, nm_FindItem)
 OnMessage(0x5560, nm_copyDebugLog)
 OnMessage(0x0020, nm_WM_SETCURSOR)
-OnMessage(0x0202, nm_WM_LBUTTONUP_SOUND)
+OnMessage(0x0111, nm_WM_COMMAND_SOUND)
 
 ; set version identifier
 VersionID := "1.1.2"
@@ -2702,9 +2702,9 @@ SetLoadingProgress(9)
 
 ; Crisp save/download glyphs replace the legacy bitmap artwork.
 MainGui.SetFont("s12 c667085", "Segoe MDL2 Assets")
-MainGui.Add("Text", "x2 y86 w18 h18 +0x100 +0x200 +Center +BackgroundTrans Disabled vSaveFieldDefault1", Chr(0xE896)).OnEvent("Click", nm_SaveFieldDefault)
-MainGui.Add("Text", "xp yp+60 wp hp +0x100 +0x200 +Center +BackgroundTrans Disabled vSaveFieldDefault2", Chr(0xE896)).OnEvent("Click", nm_SaveFieldDefault)
-MainGui.Add("Text", "xp yp+60 wp hp +0x100 +0x200 +Center +BackgroundTrans Disabled vSaveFieldDefault3", Chr(0xE896)).OnEvent("Click", nm_SaveFieldDefault)
+MainGui.Add("Text", "x2 y86 w18 h18 +0x100 +0x200 +Center +BackgroundTrans Disabled vSaveFieldDefault1", Chr(0xE74E)).OnEvent("Click", nm_SaveFieldDefault)
+MainGui.Add("Text", "xp yp+60 wp hp +0x100 +0x200 +Center +BackgroundTrans Disabled vSaveFieldDefault2", Chr(0xE74E)).OnEvent("Click", nm_SaveFieldDefault)
+MainGui.Add("Text", "xp yp+60 wp hp +0x100 +0x200 +Center +BackgroundTrans Disabled vSaveFieldDefault3", Chr(0xE74E)).OnEvent("Click", nm_SaveFieldDefault)
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 
 (GuiCtrl := MainGui.Add("CheckBox", "x65 y83 w50 +Center Disabled vFieldDriftCheck1 Checked" FieldDriftCheck1, "Drift`nComp")).Section := "Gather", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3745,26 +3745,23 @@ nm_AdvanceNavIndicator(*) {
 	MainGui["NavActiveBar"].Move(7, Round(NavIndicatorY), 3, 23)
 }
 
-; Play one quiet synthesized tick after a left-click on any child control in the main HUD.
-nm_WM_LBUTTONUP_SOUND(wParam, lParam, msg, hwnd) {
+; WM_COMMAND click notifications cover push buttons, picture icons and SS_NOTIFY labels,
+; while ignoring text selection, typing and non-click control notifications.
+nm_WM_COMMAND_SOUND(wParam, lParam, msg, hwnd) {
 	global MainGui
-	if (!IsSet(MainGui) || !hwnd || hwnd = MainGui.Hwnd)
+	if (!IsSet(MainGui) || !lParam || ((wParam >> 16) & 0xFFFF) != 0)
 		return
 	try {
-		if (DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr") != MainGui.Hwnd)
+		if (DllCall("GetAncestor", "Ptr", lParam, "UInt", 2, "Ptr") != MainGui.Hwnd)
 			return
 		className := Buffer(128, 0)
-		if !DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64)
+		if !DllCall("GetClassName", "Ptr", lParam, "Ptr", className, "Int", 64)
 			return
 		controlClass := StrGet(className)
 		getStyle := (A_PtrSize = 8) ? "GetWindowLongPtr" : "GetWindowLong"
-		style := DllCall(getStyle, "Ptr", hwnd, "Int", -16, "Ptr")
+		style := DllCall(getStyle, "Ptr", lParam, "Int", -16, "Ptr")
 		isClickableStatic := (controlClass = "Static" && (style & 0x100))
-		isInteractiveControl := controlClass = "Button" || controlClass = "ComboBox"
-			|| controlClass = "Edit" || controlClass = "msctls_updown32"
-			|| controlClass = "msctls_trackbar32" || controlClass = "SysListView32"
-			|| controlClass = "SysTreeView32" || controlClass = "ListBox"
-		if (isClickableStatic || isInteractiveControl)
+		if (controlClass = "Button" || isClickableStatic)
 			nm_PlayUIClick()
 	}
 }
