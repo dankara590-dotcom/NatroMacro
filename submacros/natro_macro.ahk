@@ -3011,8 +3011,15 @@ SetLoadingProgress(30)
 ;COLLECT/Kill TAB
 ;------------------------
 TabCtrl.UseTab("Collect/Kill")
-; Shared surface stays in place while the Collect/Kill sub-view switches.
-nm_AddUIPanel(4, 42, 492, 194, "53647E")
+; Dedicated cards follow the Collect/Kill sub-view so unused modules stay hidden.
+nm_AddUIPanel(5, 42, 125, 124, "53647E", "CollectPanel")
+nm_AddUIPanel(5, 168, 125, 68, "596A86", "MemoryPanel")
+nm_AddUIPanel(135, 42, 165, 105, "596A86", "DispensersPanel")
+nm_AddUIPanel(305, 42, 190, 105, "F2C14E", "BlenderPanel")
+nm_AddUIPanel(135, 149, 360, 87, "53647E", "BeesmasPanel")
+nm_AddUIPanel(10, 42, 134, 188, "53647E", "KillBugRunPanel", true)
+nm_AddUIPanel(149, 42, 341, 60, "F2C14E", "KillStingersPanel", true)
+nm_AddUIPanel(149, 104, 341, 126, "596A86", "KillBossesPanel", true)
 ;sub-tabs
 MainGui.Add("Button", "x4 y21 w246 h18 vCollectSubTab Disabled", "Collect").OnEvent("Click", nm_CollectKillButton)
 MainGui.Add("Button", "x250 y21 w246 h18 vKillSubTab", "Kill").OnEvent("Click", nm_CollectKillButton)
@@ -3684,10 +3691,16 @@ nm_NavButton(index, GuiCtrl, *) {
 	nm_TabChanged()
 }
 
-nm_AddUIPanel(x, y, w, h, accent := "596A86") {
+nm_AddUIPanel(x, y, w, h, accent := "596A86", panelName := "", hidden := false) {
 	global MainGui
-	MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background252C39")
-	MainGui.Add("Text", "x" x " y" y " w3 h" h " Background" accent)
+	hiddenOpt := hidden ? " Hidden" : ""
+	if (panelName != "") {
+		MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background252C39 v" panelName "Bg" hiddenOpt)
+		MainGui.Add("Text", "x" x " y" y " w3 h" h " Background" accent " v" panelName "Accent" hiddenOpt)
+	} else {
+		MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background252C39")
+		MainGui.Add("Text", "x" x " y" y " w3 h" h " Background" accent)
+	}
 }
 
 nm_LayoutMainGui(){
@@ -5153,13 +5166,13 @@ nm_WebhookEasterEgg(){
 ; ------------------------
 nm_CollectKillButton(GuiCtrl, *){
 	global
-	static CollectControls := ["CollectGroupBox","DispensersGroupBox","BeesmasGroupBox","BlenderGroupBox","BeesmasFailImage","BeesmasImage"
+	static CollectControls := ["CollectPanelBg","CollectPanelAccent","MemoryPanelBg","MemoryPanelAccent","DispensersPanelBg","DispensersPanelAccent","BlenderPanelBg","BlenderPanelAccent","BeesmasPanelBg","BeesmasPanelAccent","CollectGroupBox","DispensersGroupBox","BeesmasGroupBox","BlenderGroupBox","BeesmasFailImage","BeesmasImage"
 		,"ClockCheck","MondoBuffCheck","MondoAction","AntPassCheck","AntPassPointText","AntPassBuyCheck","AntPassAction","RoboPassCheck","HoneystormCheck"
 		,"HoneyDisCheck","TreatDisCheck","BlueberryDisCheck","StrawberryDisCheck","CoconutDisCheck","RoyalJellyDisCheck","GlueDisCheck"
 		,"MALeft","MARight","APALeft","APARight"
 		,"BeesmasGatherInterruptCheck","StockingsCheck","WreathCheck","FeastCheck","RBPDelevelCheck","GingerbreadCheck","SnowMachineCheck","CandlesCheck","WinterMemoryMatchCheck","SamovarCheck","LidArtCheck","GummyBeaconCheck"
 		,"MemoryMatchGroupBox","NormalMemoryMatchCheck","MegaMemoryMatchCheck","NightMemoryMatchCheck","ExtremeMemoryMatchCheck","MemoryMatchOptions"]
-	, KillControls := ["BugRunGroupBox","BugRunCheck","MonsterRespawnTime","TextMonsterRespawnPercent","TextMonsterRespawn","MonsterRespawnTimeHelp"
+	, KillControls := ["KillBugRunPanelBg","KillBugRunPanelAccent","KillStingersPanelBg","KillStingersPanelAccent","KillBossesPanelBg","KillBossesPanelAccent","BugRunGroupBox","BugRunCheck","MonsterRespawnTime","TextMonsterRespawnPercent","TextMonsterRespawn","MonsterRespawnTimeHelp"
 		,"BugrunInterruptCheck","TextLoot","TextKill","TextLineBugRun1","TextLineBugRun2"
 		,"BugrunLadybugsLoot","BugrunRhinoBeetlesLoot","BugrunSpiderLoot","BugrunMantisLoot","BugrunScorpionsLoot","BugrunWerewolfLoot"
 		,"BugrunLadybugsCheck","BugrunRhinoBeetlesCheck","BugrunSpiderCheck","BugrunMantisCheck","BugrunScorpionsCheck","BugrunWerewolfCheck"
