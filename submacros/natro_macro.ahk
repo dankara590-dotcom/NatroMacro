@@ -2650,7 +2650,7 @@ MainGui.Add("Text", "x150 y31 w650 h348 Background1D2330 vContentCanvas")
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
 (TabCtrl := MainGui.Add("Tab3", "x0 y-1 w800 h380 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
-; Keep the legacy Tab control here: Tab2 can hide its page controls when Win32 window APIs (used by this GUI transparency setup) are applied.
+; Tab3 keeps page controls in an isolated child dialog for reliable page visibility and painting.
 TabCtrl.UseTab(0)
 MainGui.Add("Text", "x0 y0 w150 h379 Background202735 vSidebarBg")
 MainGui.SetFont("s9 w600 cF2C14E", "Bahnschrift")
