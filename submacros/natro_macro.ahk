@@ -2604,8 +2604,14 @@ for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend"
 
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc","Credits"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
-(TabCtrl := MainGui.Add("Tab", "x0 y-1 w650 h240 -Wrap +0x80 +0x200", TabArr)).OnEvent("Change", (*) => TabCtrl.Focus())
+(TabCtrl := MainGui.Add("Tab", "x0 y-1 w650 h240 -Wrap +0x80 +0x200", TabArr)).OnEvent("Change", nm_TabChanged)
 SendMessage 0x1329, 0, (32 << 16) | 112, , TabCtrl ; vertical navigation: 112px sidebar, 32px rows
+; Persistent page header lives outside the tab pages; the legacy content starts below it.
+TabCtrl.UseTab(0)
+MainGui.Add("Text", "x130 y0 w520 h22 Background202735")
+MainGui.Add("Text", "x145 y3 w480 h18 +BackgroundTrans cF2C14E vPageTitle", "GATHER")
+MainGui.Add("Text", "x130 y22 w520 h1 0x7")
+TabCtrl.UseTab("Gather")
 ; check for update
 try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
 , Map("accept", "application/vnd.github+json", "X-GitHub-Api-Version", "2022-11-28"))
@@ -3585,6 +3591,12 @@ if (A_Args.Has(1) && (A_Args[1] = 1)){
 }
 
 return
+
+nm_TabChanged(*) {
+	global MainGui, TabCtrl, TabArr
+	try MainGui["PageTitle"].Text := StrUpper(TabArr[TabCtrl.Value])
+	TabCtrl.Focus()
+}
 
 nm_LayoutMainGui(){
 	global MainGui, TabCtrl
