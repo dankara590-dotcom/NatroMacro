@@ -2587,11 +2587,14 @@ pBM := Gdip_BitmapConvertGray(bitmaps["discordgui"]), hBM := Gdip_CreateHBITMAPF
 MainGui.Add("Picture", "+BackgroundTrans x" 494-VersionWidth-48 " y263 w21 h16 vImageDiscordLink", "HBITMAP:*" hBM)
 Gdip_DisposeImage(pBM), DllCall("DeleteObject", "Ptr", hBM)
 
-; control buttons
-MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
-MainGui.Add("Button", "x5 y260 w65 h20 -Wrap Disabled vStartButton", " Start (" StartHotkey ")").OnEvent("Click", nm_StartButton)
-MainGui.Add("Button", "x75 y260 w65 h20 -Wrap Disabled vPauseButton", " Pause (" PauseHotkey ")").OnEvent("Click", nm_PauseButton)
-MainGui.Add("Button", "x145 y260 w65 h20 -Wrap Disabled vStopButton", " Stop (" StopHotkey ")").OnEvent("Click", nm_StopButton)
+; compact flat action controls (Static + SS_NOTIFY) keep the original handlers and hotkeys.
+; Separate restrained fills make the three primary actions visually distinct.
+MainGui.SetFont("s8 w700 cFFFFFF Norm", "Segoe UI")
+MainGui.Add("Text", "x5 y258 w76 h22 +0x100 +Center +0x200 Background287A55 Disabled vStartButton", "START  (" StartHotkey ")").OnEvent("Click", nm_StartButton)
+MainGui.SetFont("s8 w600 cE8EDF5 Norm", "Segoe UI")
+MainGui.Add("Text", "x85 y258 w76 h22 +0x100 +Center +0x200 Background30394A Disabled vPauseButton", "PAUSE  (" PauseHotkey ")").OnEvent("Click", nm_PauseButton)
+MainGui.SetFont("s8 w700 cFFFFFF Norm", "Segoe UI")
+MainGui.Add("Text", "x165 y258 w76 h22 +0x100 +Center +0x200 Background873F49 Disabled vStopButton", "STOP  (" StopHotkey ")").OnEvent("Click", nm_StopButton)
 for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend","PFieldGuidExtendMins","PFieldBoostExtend","PPopStarExtend"]
 	%v%:=0
 #include "*i %A_ScriptDir%\..\settings\personal.ahk"
