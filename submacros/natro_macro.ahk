@@ -2633,6 +2633,14 @@ if (TimersOpen = 1)
 ; GATHER TAB
 ; ------------------------
 TabCtrl.UseTab("Gather") ; not needed since TabCtrl creation defaults to using first tab, but specified for readability
+; Modern field-rotation cards: backgrounds are created before the controls so every
+; existing selector and handler remains interactive above the new surfaces.
+MainGui.Add("Text", "x4 y54 w494 h57 Background252C39")
+MainGui.Add("Text", "x4 y114 w494 h57 Background252C39")
+MainGui.Add("Text", "x4 y174 w494 h57 Background252C39")
+MainGui.Add("Text", "x4 y54 w3 h57 BackgroundF2C14E")
+MainGui.Add("Text", "x4 y114 w3 h57 Background596A86")
+MainGui.Add("Text", "x4 y174 w3 h57 Background596A86")
 MainGui.SetFont("w700 Underline cF2C14E")
 MainGui.Add("Text", "x0 y25 w126 +center +BackgroundTrans", "Gathering")
 MainGui.Add("Text", "x126 y25 w205 +center +BackgroundTrans", "Pattern")
