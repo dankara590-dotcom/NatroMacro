@@ -2608,9 +2608,9 @@ TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Setting
 SendMessage 0x1329, 0, (32 << 16) | 112, , TabCtrl ; vertical navigation: 112px sidebar, 32px rows
 ; Persistent page header lives outside the tab pages; the legacy content starts below it.
 TabCtrl.UseTab(0)
-MainGui.Add("Text", "x130 y0 w520 h22 Background202735")
+MainGui.Add("Text", "x130 y0 w520 h22 Background202735 vPageHeaderBg")
 MainGui.Add("Text", "x145 y3 w480 h18 +BackgroundTrans cF2C14E vPageTitle", "GATHER")
-MainGui.Add("Text", "x130 y22 w520 h1 0x7")
+MainGui.Add("Text", "x130 y22 w520 h1 0x7 vPageHeaderDivider")
 TabCtrl.UseTab("Gather")
 ; check for update
 try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
@@ -3601,7 +3601,7 @@ nm_TabChanged(*) {
 nm_LayoutMainGui(){
 	global MainGui, TabCtrl
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
-		if (hwnd = TabCtrl.Hwnd)
+		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd)
 			continue
 		try {
 			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
