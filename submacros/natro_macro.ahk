@@ -2843,14 +2843,14 @@ TabCtrl.UseTab("Misc")
 for panel in [[5,24,160,144],[5,168,160,62],[170,24,160,62],[170,106,160,62],[170,168,160,62],[335,24,160,84],[335,108,160,60],[335,168,160,62]]
 	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "596A86")
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x14 y27 w142 h18 +BackgroundTrans cCFD6E4 w700", "Hive Tools")
-MainGui.Add("Text", "x14 y171 w142 h18 +BackgroundTrans cCFD6E4 w700", "Other Tools")
-MainGui.Add("Text", "x179 y27 w142 h18 +BackgroundTrans cCFD6E4 w700", "Calculators")
-MainGui.Add("Text", "x179 y109 w142 h18 +BackgroundTrans cCFD6E4 w700", "Roblox FPS Editor")
-MainGui.Add("Text", "x179 y171 w142 h18 +BackgroundTrans cCFD6E4 w700 vAutoClickerButton", "AutoClicker (" AutoClickerHotkey ")")
-MainGui.Add("Text", "x344 y27 w142 h18 +BackgroundTrans cCFD6E4 w700", "Macro Tools")
-MainGui.Add("Text", "x344 y111 w142 h18 +BackgroundTrans cCFD6E4 w700", "Discord Tools")
-MainGui.Add("Text", "x344 y171 w142 h18 +BackgroundTrans cCFD6E4 w700", "Bugs and Suggestions")
+MainGui.Add("Text", "x14 y27 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Hive Tools")
+MainGui.Add("Text", "x14 y171 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Other Tools")
+MainGui.Add("Text", "x179 y27 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Calculators")
+MainGui.Add("Text", "x179 y109 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Roblox FPS Editor")
+MainGui.Add("Text", "x179 y171 w142 h12 +BackgroundTrans cCFD6E4 s8 w700 vAutoClickerButton", "AutoClicker (" AutoClickerHotkey ")")
+MainGui.Add("Text", "x344 y27 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Macro Tools")
+MainGui.Add("Text", "x344 y111 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Discord Tools")
+MainGui.Add("Text", "x344 y171 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Bugs and Suggestions")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 ;hive tools
 MainGui.Add("Button", "x10 y40 w150 h40 vBasicEggHatcherButton Disabled", "Gifted Basic Bee`nAuto-Hatcher").OnEvent("Click", nm_BasicEggHatcher)
@@ -2883,9 +2883,9 @@ nm_AddUIPanel(5, 23, 240, 210, "F2C14E")
 nm_AddUIPanel(250, 23, 245, 160, "53647E")
 nm_AddUIPanel(250, 185, 245, 48, "596A86")
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x14 y26 w222 h18 +BackgroundTrans cCFD6E4 w700", "Status Log")
-MainGui.Add("Text", "x259 y26 w227 h18 +BackgroundTrans cCFD6E4 w700", "Stats")
-MainGui.Add("Text", "x259 y188 w227 h18 +BackgroundTrans cCFD6E4 w700", "Discord Integration")
+MainGui.Add("Text", "x14 y26 w65 h12 +BackgroundTrans cCFD6E4 s8 w700", "Status Log")
+MainGui.Add("Text", "x259 y26 w227 h12 +BackgroundTrans cCFD6E4 s8 w700", "Stats")
+MainGui.Add("Text", "x259 y188 w227 h12 +BackgroundTrans cCFD6E4 s8 w700", "Discord Integration")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 
 MainGui.Add("CheckBox", "x85 y23 Disabled vStatusLogReverse Checked" StatusLogReverse, "Reverse Order").OnEvent("Click", nm_StatusLogReverseCheck)
@@ -2910,13 +2910,13 @@ TabCtrl.UseTab("Settings")
 for panel in [[5,25,160,65],[5,95,160,65],[5,165,160,70],[170,25,160,35],[170,65,160,170],[335,25,160,165],[335,190,160,45]]
 	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "596A86")
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x14 y28 w142 h18 +BackgroundTrans cCFD6E4 w700", "Gui")
-MainGui.Add("Text", "x14 y98 w142 h18 +BackgroundTrans cCFD6E4 w700", "Hive")
-MainGui.Add("Text", "x14 y168 w142 h18 +BackgroundTrans cCFD6E4 w700", "Reset")
-MainGui.Add("Text", "x179 y28 w142 h18 +BackgroundTrans cCFD6E4 w700", "Input")
-MainGui.Add("Text", "x179 y68 w142 h18 +BackgroundTrans cCFD6E4 w700", "Reconnect")
-MainGui.Add("Text", "x344 y28 w142 h18 +BackgroundTrans cCFD6E4 w700", "Character")
-MainGui.Add("Text", "x344 y193 w142 h18 +BackgroundTrans cCFD6E4 w700", "Updates")
+MainGui.Add("Text", "x14 y28 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Gui")
+MainGui.Add("Text", "x14 y98 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Hive")
+MainGui.Add("Text", "x14 y168 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Reset")
+MainGui.Add("Text", "x179 y28 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Input")
+MainGui.Add("Text", "x179 y68 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Reconnect")
+MainGui.Add("Text", "x344 y28 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Character")
+MainGui.Add("Text", "x344 y193 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Updates")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 
 ;gui settings
@@ -3036,7 +3036,7 @@ MainGui.Add("Button", "x4 y21 w246 h18 vCollectSubTab Disabled", "Collect").OnEv
 MainGui.Add("Button", "x250 y21 w246 h18 vKillSubTab", "Kill").OnEvent("Click", nm_CollectKillButton)
 ;collect
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x14 y45 w107 h18 +BackgroundTrans cCFD6E4 w700 vCollectGroupBox", "Collect")
+MainGui.Add("Text", "x14 y45 w107 h12 +BackgroundTrans cCFD6E4 s8 w700 vCollectGroupBox", "Collect")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 (GuiCtrl := MainGui.Add("CheckBox", "x10 y57 vClockCheck Disabled Checked" ClockCheck, "Clock (tickets)")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "x10 yp+18 w50 vMondoBuffCheck Disabled Checked" MondoBuffCheck, "Mondo")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3060,7 +3060,7 @@ MainGui.Add("CheckBox", "x+4 yp+5 vAntPassBuyCheck Disabled Checked" AntPassBuyC
 (GuiCtrl := MainGui.Add("CheckBox", "x10 yp+17 vHoneystormCheck Disabled Checked" HoneystormCheck, "Honeystorm")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 ;memory match
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x14 y171 w107 h18 +BackgroundTrans cCFD6E4 w700 vMemoryMatchGroupBox", "Memory Match")
+MainGui.Add("Text", "x14 y171 w107 h12 +BackgroundTrans cCFD6E4 s8 w700 vMemoryMatchGroupBox", "Memory Match")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 (GuiCtrl := MainGui.Add("CheckBox", "x10 yp+15 w58 vNormalMemoryMatchCheck Disabled Checked" NormalMemoryMatchCheck, "Normal")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 MainGui.Add("CheckBox", "xp yp+18 wp vNightMemoryMatchCheck Disabled Checked" NightMemoryMatchCheck, "Night").OnEvent("Click", nm_NightMemoryMatchCheck)
@@ -3069,7 +3069,7 @@ MainGui.Add("CheckBox", "xp yp+18 wp vNightMemoryMatchCheck Disabled Checked" Ni
 MainGui.Add("Button", "x43 yp+16 w49 h16 vMemoryMatchOptions Disabled", "Options").OnEvent("Click", nm_MemoryMatchOptions)
 ;dispensers
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x144 y45 w147 h18 +BackgroundTrans cCFD6E4 w700 vDispensersGroupBox", "Dispensers")
+MainGui.Add("Text", "x144 y45 w147 h12 +BackgroundTrans cCFD6E4 s8 w700 vDispensersGroupBox", "Dispensers")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 (GuiCtrl := MainGui.Add("CheckBox", "x140 y57 vHoneyDisCheck Disabled Checked" HoneyDisCheck, "Honey")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "xp yp+18 vTreatDisCheck Disabled Checked" TreatDisCheck, "Treat")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3082,7 +3082,7 @@ MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 ;beesmas
 beesmasActive := 0
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x144 y152 w342 h18 +BackgroundTrans cCFD6E4 w700 vBeesmasGroupBox", "Beesmas (Inactive)")
+MainGui.Add("Text", "x144 y152 w342 h12 +BackgroundTrans cCFD6E4 s8 w700 vBeesmasGroupBox", "Beesmas (Inactive)")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["warninggui"])
 MainGui.Add("Picture", "+BackgroundTrans x261 yp w14 h14 vBeesmasFailImage", "HBITMAP:*" hBM).OnEvent("Click", BeesmasActiveFail)
@@ -3107,7 +3107,7 @@ else
 , Map("accept", "application/vnd.github.v3.raw", "X-GitHub-Api-Version", "2022-11-28"))
 ;Blender
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x314 y45 w172 h18 +BackgroundTrans cCFD6E4 w700 vBlenderGroupBox", "Blender")
+MainGui.Add("Text", "x314 y45 w172 h12 +BackgroundTrans cCFD6E4 s8 w700 vBlenderGroupBox", "Blender")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 loop 3 {
 	xCoords := 256 + (62 * A_index)
@@ -3142,7 +3142,7 @@ MainGui.Add("Button", "x318 y125 w80 h16 +Center vBlenderAddSlot Hidden").OnEven
 ;KILL
 ;bugrun
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x19 y45 w116 h18 +BackgroundTrans cCFD6E4 w700 Hidden vBugRunGroupBox", "Bug Run")
+MainGui.Add("Text", "x19 y45 w116 h12 +BackgroundTrans cCFD6E4 s8 w700 Hidden vBugRunGroupBox", "Bug Run")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("CheckBox", "x76 y43 vBugRunCheck Disabled Hidden", "Select All").OnEvent("Click", nm_BugRunCheck)
 MainGui.Add("Text", "x16 y62 +BackgroundTrans Hidden vTextMonsterRespawnPercent", "–       %")
@@ -3171,7 +3171,7 @@ MainGui.Add("Text", "x40 y100 w1 h124 0x7 Hidden vTextLineBugRun2")
 
 ;stingers
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x158 y45 w323 h18 +BackgroundTrans cCFD6E4 w700 Hidden vStingersGroupBox", "Stingers")
+MainGui.Add("Text", "x158 y45 w323 h12 +BackgroundTrans cCFD6E4 s8 w700 Hidden vStingersGroupBox", "Stingers")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("CheckBox", "x217 y43 vStingerCheck Disabled Hidden Checked" StingerCheck, "Kill Vicious Bee").OnEvent("Click", nm_saveStingers)
 (GuiCtrl := MainGui.Add("CheckBox", "x315 y43 vStingerDailyBonusCheck Disabled Hidden Checked" StingerDailyBonusCheck, "Only Daily Bonus")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3200,7 +3200,7 @@ lowBees(fieldName, ctrl, info) {
 
 ;bosses
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x158 y107 w323 h18 +BackgroundTrans cCFD6E4 w700 Hidden vBossesGroupBox", "Bosses")
+MainGui.Add("Text", "x158 y107 w323 h12 +BackgroundTrans cCFD6E4 s8 w700 Hidden vBossesGroupBox", "Bosses")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Button", "x209 y104 w12 h14 vBossConfigHelp Disabled Hidden", "?").OnEvent("Click", nm_BossConfigHelp)
 (GuiCtrl := MainGui.Add("CheckBox", "x152 y123 vKingBeetleCheck Disabled Hidden Checked" KingBeetleCheck, "King Beetle")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3261,8 +3261,8 @@ nm_AddUIPanel(300, 130, 192, 105, "596A86")
 
 ;boosters
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x19 y28 w267 h18 +BackgroundTrans cCFD6E4 w700", "Field Boost")
-MainGui.Add("Text", "x19 y100 w267 h18 +BackgroundTrans cCFD6E4 w700", "Hotbar Slots")
+MainGui.Add("Text", "x19 y28 w267 h12 +BackgroundTrans cCFD6E4 s8 w700", "Field Boost")
+MainGui.Add("Text", "x19 y100 w267 h12 +BackgroundTrans cCFD6E4 s8 w700", "Hotbar Slots")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 
 ;field booster
@@ -3287,7 +3287,7 @@ MainGui.Add("Button", "x200 y65 w90 h30 vBoostedFieldSelectButton Disabled", "Se
 MainGui.SetFont("w700")
 
 ;shrine
-MainGui.Add("Text", "x309 y28 w174 h18 +BackgroundTrans cCFD6E4 w700", "Wind Shrine")
+MainGui.Add("Text", "x309 y28 w174 h12 +BackgroundTrans cCFD6E4 s8 w700", "Wind Shrine")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 loop 2 {
 	xCoords := 246 + (86 * A_Index)
@@ -3337,7 +3337,7 @@ MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 
 ;stickers
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x309 y133 w174 h18 +BackgroundTrans cCFD6E4 w700", "Stickers")
+MainGui.Add("Text", "x309 y133 w174 h12 +BackgroundTrans cCFD6E4 s8 w700", "Stickers")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("CheckBox", "x305 yp+16 vStickerStackCheck Disabled Checked" StickerStackCheck, "Sticker Stack").OnEvent("Click", nm_StickerStackCheck)
 MainGui.Add("Text", "xp+6 yp+13 +BackgroundTrans", "\__")
@@ -10160,10 +10160,10 @@ nm_AdvancedGUI(init:=0){
 	nm_AddUIPanel(255, 62, 240, 168, "596A86")
 	MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 	MainGui.SetFont("w700")
-	MainGui.Add("Text", "x14 y27 w222 h18 +BackgroundTrans cCFD6E4 w700", "Fallback Private Servers")
-	MainGui.Add("Text", "x14 y117 w222 h18 +BackgroundTrans cCFD6E4 w700", "Danger Zone")
-	MainGui.Add("Text", "x264 y27 w222 h18 +BackgroundTrans cCFD6E4 w700", "Debugging")
-	MainGui.Add("Text", "x264 y65 w222 h18 +BackgroundTrans cCFD6E4 w700", "Test Paths/Patterns")
+	MainGui.Add("Text", "x14 y27 w222 h12 +BackgroundTrans cCFD6E4 s8 w700", "Fallback Private Servers")
+	MainGui.Add("Text", "x14 y117 w74 h12 +BackgroundTrans cCFD6E4 s8 w700", "Danger Zone")
+	MainGui.Add("Text", "x264 y27 w222 h12 +BackgroundTrans cCFD6E4 s8 w700", "Debugging")
+	MainGui.Add("Text", "x264 y65 w222 h12 +BackgroundTrans cCFD6E4 s8 w700", "Test Paths/Patterns")
 	MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 	;reconnect
 	MainGui.Add("Text", "x15 y44", "Backup 1:")
