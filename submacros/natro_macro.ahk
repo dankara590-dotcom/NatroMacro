@@ -3948,9 +3948,15 @@ nm_LayoutMainGui(){
 			continue
 		try {
 			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
-			; Shift all legacy page controls, including the original leftmost column.
-			if (y >= 0 && y < 239 && x >= 0 && x < 520)
-				ControlMove(Round(150 + x * 1.22), Round(y * 1.45), Round(w * 1.22), Round(h * 1.35), hwnd, "ahk_id " MainGui.Hwnd)
+			; Shift legacy page controls into the content canvas without distorting combo-box drop-downs.
+			if (y >= 0 && y < 239 && x >= 0 && x < 520) {
+				className := Buffer(128, 0)
+				DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64)
+				controlClass := StrGet(className)
+				; ComboBox height also controls its native drop-down list; keep it unchanged.
+				targetHeight := (controlClass = "ComboBox") ? h : Round(h * 1.35)
+				ControlMove(Round(150 + x * 1.22), Round(y * 1.45), Round(w * 1.22), targetHeight, hwnd, "ahk_id " MainGui.Hwnd)
+			}
 		}
 	}
 	SetControlDelay(oldControlDelay)
