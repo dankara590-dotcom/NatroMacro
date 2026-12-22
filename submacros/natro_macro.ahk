@@ -3717,12 +3717,18 @@ nm_NavButton(index, GuiCtrl, *) {
 	global TabCtrl, MainGui
 	if (TabCtrl.Value = index)
 		return
-	; Pause painting while the native tab page switches, then redraw the complete page once.
+	; Freeze the parent and all child controls while the native page visibility changes.
+	; This prevents intermediate frames from flashing during a tab switch.
+	childControls := WinGetControlsHwnd("ahk_id " MainGui.Hwnd)
 	DllCall("SendMessageW", "Ptr", MainGui.Hwnd, "UInt", 0x000B, "Ptr", 0, "Ptr", 0)
+	for hwnd in childControls
+		DllCall("SendMessageW", "Ptr", hwnd, "UInt", 0x000B, "Ptr", 0, "Ptr", 0)
 	try {
 		TabCtrl.Choose(index)
 		nm_TabChanged()
 	} finally {
+		for hwnd in childControls
+			DllCall("SendMessageW", "Ptr", hwnd, "UInt", 0x000B, "Ptr", 1, "Ptr", 0)
 		DllCall("SendMessageW", "Ptr", MainGui.Hwnd, "UInt", 0x000B, "Ptr", 1, "Ptr", 0)
 		DllCall("RedrawWindow", "Ptr", MainGui.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
 	}
