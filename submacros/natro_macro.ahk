@@ -2700,7 +2700,7 @@ SetLoadingProgress(6)
 (GuiCtrl := MainGui.Add("DropDownList", "xp yp+60 wp Disabled vFieldName3", ["None"])).Add(fieldnamelist), GuiCtrl.Text := FieldName3, GuiCtrl.OnEvent("Change", nm_FieldSelect3)
 SetLoadingProgress(9)
 
-; Crisp save/download glyphs replace the legacy bitmap artwork.
+; Crisp Save glyphs replace the legacy bitmap artwork.
 MainGui.SetFont("s12 c667085", "Segoe MDL2 Assets")
 MainGui.Add("Text", "x2 y86 w18 h18 +0x100 +0x200 +Center +BackgroundTrans Disabled vSaveFieldDefault1", Chr(0xE74E)).OnEvent("Click", nm_SaveFieldDefault)
 MainGui.Add("Text", "xp yp+60 wp hp +0x100 +0x200 +Center +BackgroundTrans Disabled vSaveFieldDefault2", Chr(0xE74E)).OnEvent("Click", nm_SaveFieldDefault)
@@ -5132,7 +5132,7 @@ nm_SetSaveFieldIcon(index, enabled) {
 	global MainGui
 	ctrl := MainGui["SaveFieldDefault" index]
 	ctrl.Enabled := enabled
-	ctrl.SetFont(enabled ? "cF2C14E" : "c667085", "Segoe MDL2 Assets")
+	ctrl.SetFont(enabled ? "s12 cF2C14E" : "s12 c667085", "Segoe MDL2 Assets")
 	ctrl.Redraw()
 }
 nm_SaveFieldDefault(GuiCtrl, *){
