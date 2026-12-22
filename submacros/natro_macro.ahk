@@ -2562,46 +2562,49 @@ MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", "Natr
 ; Custom dark theme for the main Natro Macro window.
 MainGui.BackColor := "171B26"
 WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
-MainGui.Show("x" GuiX " y" GuiY " w490 h275")
+MainGui.Show("x" GuiX " y" GuiY " w520 h294")
 SetLoadingProgress(percent) => MainGui.Title := "Natro Macro (Loading " Round(percent) "%)"
 MainGui.OnEvent("Close", (*) => ExitApp())
 MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
+; Dedicated footer rail separates navigation/content from live status and macro actions.
+MainGui.Add("Text", "x0 y239 w520 h1 0x7")
+MainGui.Add("Text", "x0 y240 w520 h54 Background202735")
 MainGui.SetFont("w700")
-MainGui.Add("Text", "x5 y241 w80 -Wrap +BackgroundTrans", "Current Field:")
-MainGui.Add("Text", "x177 y241 w30 +BackgroundTrans", "Status:")
+MainGui.Add("Text", "x8 y244 w48 -Wrap +BackgroundTrans c9AA7B8", "FIELD")
+MainGui.Add("Text", "x202 y244 w42 +BackgroundTrans c9AA7B8", "STATUS")
 MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
-MainGui.Add("Button", "x82 y240 w10 h15 vcurrentFieldUp Disabled", "<").OnEvent("Click", nm_currentFieldUp)
-MainGui.Add("Button", "x165 y240 w10 h15 vcurrentFieldDown Disabled", ">").OnEvent("Click", nm_currentFieldDown)
-MainGui.Add("Text", "x92 y240 w73 +center +BackgroundTrans +border vCurrentField", CurrentField:=FieldName%CurrentFieldNum%)
-MainGui.Add("Text", "x220 y240 w275 +BackgroundTrans +border vstate", "Startup: UI")
+MainGui.Add("Button", "x59 y242 w18 h18 vcurrentFieldUp Disabled", "‹").OnEvent("Click", nm_currentFieldUp)
+MainGui.Add("Button", "x79 y242 w18 h18 vcurrentFieldDown Disabled", "›").OnEvent("Click", nm_currentFieldDown)
+MainGui.Add("Text", "x101 y242 w92 h20 +center +BackgroundTrans +border vCurrentField", CurrentField:=FieldName%CurrentFieldNum%)
+MainGui.Add("Text", "x248 y242 w264 h20 +BackgroundTrans +border vstate", "Startup: UI")
 
 ; version label and links
-(GuiCtrl := MainGui.Add("Text", "x435 y264 vVersionText", "v" versionID)).OnEvent("Click", nm_showAdvancedSettings), GuiCtrl.Move(494 - (VersionWidth := TextExtent("v" VersionID, GuiCtrl)))
+(GuiCtrl := MainGui.Add("Text", "x455 y278 vVersionText", "v" versionID)).OnEvent("Click", nm_showAdvancedSettings), GuiCtrl.Move(514 - (VersionWidth := TextExtent("v" VersionID, GuiCtrl)))
 hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["warninggui"])
-MainGui.Add("Picture", "+BackgroundTrans x482 y264 w14 h14 Hidden vImageUpdateLink", "HBITMAP:*" hBM).OnEvent("Click", nm_AutoUpdateGUI)
+MainGui.Add("Picture", "+BackgroundTrans x502 y278 w14 h14 Hidden vImageUpdateLink", "HBITMAP:*" hBM).OnEvent("Click", nm_AutoUpdateGUI)
 DllCall("DeleteObject", "Ptr", hBM)
 hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["githubgui"])
-MainGui.Add("Picture", "+BackgroundTrans x" 494-VersionWidth-23 " y262 w18 h18 vImageGitHubLink", "HBITMAP:*" hBM)
+MainGui.Add("Picture", "+BackgroundTrans x" 514-VersionWidth-23 " y276 w18 h18 vImageGitHubLink", "HBITMAP:*" hBM)
 DllCall("DeleteObject", "Ptr", hBM)
 pBM := Gdip_BitmapConvertGray(bitmaps["discordgui"]), hBM := Gdip_CreateHBITMAPFromBitmap(pBM)
-MainGui.Add("Picture", "+BackgroundTrans x" 494-VersionWidth-48 " y263 w21 h16 vImageDiscordLink", "HBITMAP:*" hBM)
+MainGui.Add("Picture", "+BackgroundTrans x" 514-VersionWidth-48 " y277 w21 h16 vImageDiscordLink", "HBITMAP:*" hBM)
 Gdip_DisposeImage(pBM), DllCall("DeleteObject", "Ptr", hBM)
 
 ; compact flat action controls (Static + SS_NOTIFY) keep the original handlers and hotkeys.
 ; Separate restrained fills make the three primary actions visually distinct.
 MainGui.SetFont("s8 w700 cFFFFFF Norm", "Segoe UI")
-MainGui.Add("Text", "x5 y258 w76 h22 +0x100 +Center +0x200 Background287A55 Disabled vStartButton", "START  (" StartHotkey ")").OnEvent("Click", nm_StartButton)
+MainGui.Add("Text", "x5 y264 w92 h25 +0x100 +Center +0x200 Background287A55 Disabled vStartButton", "START  (" StartHotkey ")").OnEvent("Click", nm_StartButton)
 MainGui.SetFont("s8 w600 cE8EDF5 Norm", "Segoe UI")
-MainGui.Add("Text", "x85 y258 w76 h22 +0x100 +Center +0x200 Background30394A Disabled vPauseButton", "PAUSE  (" PauseHotkey ")").OnEvent("Click", nm_PauseButton)
+MainGui.Add("Text", "x102 y264 w92 h25 +0x100 +Center +0x200 Background30394A Disabled vPauseButton", "PAUSE  (" PauseHotkey ")").OnEvent("Click", nm_PauseButton)
 MainGui.SetFont("s8 w700 cFFFFFF Norm", "Segoe UI")
-MainGui.Add("Text", "x165 y258 w76 h22 +0x100 +Center +0x200 Background873F49 Disabled vStopButton", "STOP  (" StopHotkey ")").OnEvent("Click", nm_StopButton)
+MainGui.Add("Text", "x199 y264 w92 h25 +0x100 +Center +0x200 Background873F49 Disabled vStopButton", "STOP  (" StopHotkey ")").OnEvent("Click", nm_StopButton)
 for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend","PFieldGuidExtendMins","PFieldBoostExtend","PPopStarExtend"]
 	%v%:=0
 #include "*i %A_ScriptDir%\..\settings\personal.ahk"
 
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc","Credits"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
-(TabCtrl := MainGui.Add("Tab", "x0 y-1 w500 h240 -Wrap Buttons", TabArr)).OnEvent("Change", (*) => TabCtrl.Focus())
+(TabCtrl := MainGui.Add("Tab", "x0 y-1 w520 h240 -Wrap Buttons", TabArr)).OnEvent("Change", (*) => TabCtrl.Focus())
 SendMessage 0x1331, 0, 20, , TabCtrl ; set minimum tab width
 ; check for update
 try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
