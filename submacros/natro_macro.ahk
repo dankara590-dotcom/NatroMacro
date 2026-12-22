@@ -2562,32 +2562,32 @@ MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", "Natr
 ; Custom dark theme for the main Natro Macro window.
 MainGui.BackColor := "171B26"
 WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
-MainGui.Show("x" GuiX " y" GuiY " w520 h294")
+MainGui.Show("x" GuiX " y" GuiY " w650 h294")
 SetLoadingProgress(percent) => MainGui.Title := "Natro Macro (Loading " Round(percent) "%)"
 MainGui.OnEvent("Close", (*) => ExitApp())
 MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 ; Dedicated footer rail separates navigation/content from live status and macro actions.
-MainGui.Add("Text", "x0 y239 w520 h1 0x7")
-MainGui.Add("Text", "x0 y240 w520 h54 Background202735")
+MainGui.Add("Text", "x0 y239 w650 h1 0x7")
+MainGui.Add("Text", "x0 y240 w650 h54 Background202735")
 MainGui.SetFont("w700")
 MainGui.Add("Text", "x8 y244 w48 -Wrap +BackgroundTrans c9AA7B8", "FIELD")
-MainGui.Add("Text", "x202 y244 w42 +BackgroundTrans c9AA7B8", "STATUS")
+MainGui.Add("Text", "x320 y244 w48 +BackgroundTrans c9AA7B8", "STATUS")
 MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Button", "x59 y242 w18 h18 vcurrentFieldUp Disabled", "‹").OnEvent("Click", nm_currentFieldUp)
 MainGui.Add("Button", "x79 y242 w18 h18 vcurrentFieldDown Disabled", "›").OnEvent("Click", nm_currentFieldDown)
 MainGui.Add("Text", "x101 y242 w92 h20 +center +BackgroundTrans +border vCurrentField", CurrentField:=FieldName%CurrentFieldNum%)
-MainGui.Add("Text", "x248 y242 w264 h20 +BackgroundTrans +border vstate", "Startup: UI")
+MainGui.Add("Text", "x370 y242 w270 h20 +BackgroundTrans +border vstate", "Startup: UI")
 
 ; version label and links
-(GuiCtrl := MainGui.Add("Text", "x455 y278 vVersionText", "v" versionID)).OnEvent("Click", nm_showAdvancedSettings), GuiCtrl.Move(514 - (VersionWidth := TextExtent("v" VersionID, GuiCtrl)))
+(GuiCtrl := MainGui.Add("Text", "x590 y278 vVersionText", "v" versionID)).OnEvent("Click", nm_showAdvancedSettings), GuiCtrl.Move(644 - (VersionWidth := TextExtent("v" VersionID, GuiCtrl)))
 hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["warninggui"])
-MainGui.Add("Picture", "+BackgroundTrans x502 y278 w14 h14 Hidden vImageUpdateLink", "HBITMAP:*" hBM).OnEvent("Click", nm_AutoUpdateGUI)
+MainGui.Add("Picture", "+BackgroundTrans x632 y278 w14 h14 Hidden vImageUpdateLink", "HBITMAP:*" hBM).OnEvent("Click", nm_AutoUpdateGUI)
 DllCall("DeleteObject", "Ptr", hBM)
 hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["githubgui"])
-MainGui.Add("Picture", "+BackgroundTrans x" 514-VersionWidth-23 " y276 w18 h18 vImageGitHubLink", "HBITMAP:*" hBM)
+MainGui.Add("Picture", "+BackgroundTrans x" 644-VersionWidth-23 " y276 w18 h18 vImageGitHubLink", "HBITMAP:*" hBM)
 DllCall("DeleteObject", "Ptr", hBM)
 pBM := Gdip_BitmapConvertGray(bitmaps["discordgui"]), hBM := Gdip_CreateHBITMAPFromBitmap(pBM)
-MainGui.Add("Picture", "+BackgroundTrans x" 514-VersionWidth-48 " y277 w21 h16 vImageDiscordLink", "HBITMAP:*" hBM)
+MainGui.Add("Picture", "+BackgroundTrans x" 644-VersionWidth-48 " y277 w21 h16 vImageDiscordLink", "HBITMAP:*" hBM)
 Gdip_DisposeImage(pBM), DllCall("DeleteObject", "Ptr", hBM)
 
 ; compact flat action controls (Static + SS_NOTIFY) keep the original handlers and hotkeys.
@@ -2604,8 +2604,8 @@ for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend"
 
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc","Credits"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
-(TabCtrl := MainGui.Add("Tab", "x0 y-1 w520 h240 -Wrap Buttons +0x8 +0x40", TabArr)).OnEvent("Change", (*) => TabCtrl.Focus())
-SendMessage 0x1331, 0, 46, , TabCtrl ; set a readable minimum width for the button-style navigation
+(TabCtrl := MainGui.Add("Tab", "x0 y-1 w650 h240 -Wrap +0x80 +0x200", TabArr)).OnEvent("Change", (*) => TabCtrl.Focus())
+SendMessage 0x1329, 0, (32 << 16) | 112, , TabCtrl ; vertical navigation: 112px sidebar, 32px rows
 ; check for update
 try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
 , Map("accept", "application/vnd.github+json", "X-GitHub-Api-Version", "2022-11-28"))
@@ -3563,6 +3563,9 @@ MainGui.Title := "Natro Macro"
 MainGui["StartButton"].Enabled := 1
 MainGui["PauseButton"].Enabled := 1
 MainGui["StopButton"].Enabled := 1
+; Reflow the legacy tab-page controls into a wide content canvas beside vertical navigation.
+; Controls retain their original variables, event handlers, and tab membership.
+nm_LayoutMainGui()
 ; Apply the native dark theme after all main-window controls have been created.
 ApplyNatroDarkTheme()
 
@@ -3582,6 +3585,20 @@ if (A_Args.Has(1) && (A_Args[1] = 1)){
 }
 
 return
+
+nm_LayoutMainGui(){
+	global MainGui, TabCtrl
+	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
+		if (hwnd = TabCtrl.Hwnd)
+			continue
+		try {
+			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
+			; The old tab-page canvas occupies y=0..238; footer and action controls stay fixed.
+			if (y >= 0 && y < 239 && x >= 0 && x < 520)
+				ControlMove(x + 130, y, w, h, hwnd, "ahk_id " MainGui.Hwnd)
+		}
+	}
+}
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; GUI FUNCTIONS
