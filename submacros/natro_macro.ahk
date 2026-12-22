@@ -2605,7 +2605,7 @@ for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend"
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc","Credits"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
 (TabCtrl := MainGui.Add("Tab", "x0 y-1 w650 h240 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
-; The native tab controller stays hidden; custom static controls provide the sidebar.
+; The native tab strip stays underneath the custom sidebar/header overlay; its page engine remains visible and functional.
 TabCtrl.UseTab(0)
 MainGui.Add("Text", "x0 y0 w130 h239 Background202735 vSidebarBg")
 MainGui.Add("Text", "x12 y8 w106 h18 +BackgroundTrans cF2C14E vSidebarTitle", "NATRO  /  MACRO")
@@ -2620,7 +2620,6 @@ MainGui.Add("Text", "x130 y0 w520 h22 Background202735 vPageHeaderBg")
 MainGui.Add("Text", "x145 y3 w480 h18 +BackgroundTrans cF2C14E vPageTitle", "GATHER")
 MainGui.Add("Text", "x130 y22 w520 h1 0x7 vPageHeaderDivider")
 TabCtrl.UseTab("Gather")
-TabCtrl.Visible := false
 ; check for update
 try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
 , Map("accept", "application/vnd.github+json", "X-GitHub-Api-Version", "2022-11-28"))
