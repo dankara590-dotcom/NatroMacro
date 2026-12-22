@@ -2573,7 +2573,7 @@ MainGui.Add("Text", "x0 y380 w800 h80 Background202735")
 MainGui.Add("Text", "x100 y382 w230 h22 Background30394A")
 MainGui.Add("Text", "x410 y382 w370 h22 Background252C39")
 MainGui.Add("Text", "x100 y382 w2 h22 BackgroundF2C14E")
-MainGui.Add("Text", "x410 y382 w2 h22 Background596A86")
+MainGui.Add("Text", "x410 y382 w2 h22 Background596A86 vStatusAccent")
 MainGui.SetFont("s8 w700 c9AA7B8", "Segoe UI")
 MainGui.Add("Text", "x8 y384 w48 -Wrap +BackgroundTrans c9AA7B8", "FIELD")
 MainGui.Add("Text", "x360 y384 w48 +BackgroundTrans c9AA7B8", "STATUS")
@@ -10910,6 +10910,13 @@ nm_setStatus(newState:=0, newObjective:=0){
 			objective:=newObjective
 	}
 	stateString := ((newState ? newState : state) . ": " . (newObjective ? newObjective : objective))
+	static statusAccentColors := Map(
+		"Error", "C06A6A", "Warning", "D59B56", "Paused", "D59B56",
+		"Gathering", "86D570", "Begin", "86D570", "Converting", "6A9BD5",
+		"Detected", "F2C14E", "Searching", "6A9BD5", "Checking", "6A9BD5",
+		"Found", "86D570", "Holding", "D59B56", "Looting", "86D570"
+	)
+	try MainGui["StatusAccent"].Opt("Background" statusAccentColors.Get(newState ? newState : state, "596A86"))
 
 	statuslog.Push("[" A_Hour ":" A_Min ":" A_Sec "] " (InStr(stateString, "`n") ? SubStr(stateString, 1, InStr(stateString, "`n")-1) : stateString))
 	statuslog.RemoveAt(1,(statuslog.Length>15) ? statuslog.Length-15 : 0), len:=statuslog.Length
