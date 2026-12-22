@@ -2609,7 +2609,7 @@ TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Setting
 TabCtrl.UseTab(0)
 MainGui.Add("Text", "x0 y0 w130 h239 Background202735 vSidebarBg")
 MainGui.Add("Text", "x12 y8 w106 h18 +BackgroundTrans cF2C14E vSidebarTitle", "NATRO  /  MACRO")
-MainGui.Add("Text", "x12 y28 w106 h14 +BackgroundTrans c8793A8", "CONTROL PANEL")
+MainGui.Add("Text", "x12 y28 w106 h14 +BackgroundTrans c8793A8 vSidebarSubtitle", "CONTROL PANEL")
 MainGui.Add("Text", "x10 y43 w110 h1 0x7 vSidebarDivider")
 MainGuiLayoutDone := false
 NavControls := []
@@ -3631,14 +3631,23 @@ nm_NavButton(index, GuiCtrl, *) {
 }
 
 nm_LayoutMainGui(){
-	global MainGui, TabCtrl, MainGuiLayoutDone
+	global MainGui, TabCtrl, MainGuiLayoutDone, NavControls
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
-		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd)
+		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["SidebarBg"].Hwnd || hwnd = MainGui["SidebarTitle"].Hwnd || hwnd = MainGui["SidebarSubtitle"].Hwnd || hwnd = MainGui["SidebarDivider"].Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd)
+			continue
+		isNavControl := false
+		for nav in NavControls {
+			if (hwnd = nav.Hwnd) {
+				isNavControl := true
+				break
+			}
+		}
+		if isNavControl
 			continue
 		try {
 			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
-			; Shift only legacy page content; custom sidebar, header, footer and action rail remain fixed.
-			if (y >= 0 && y < 239 && x >= 130 && x < 520)
+			; Shift all legacy page controls, including the original leftmost column.
+			if (y >= 0 && y < 239 && x >= 0 && x < 520)
 				ControlMove(x + 130, y, w, h, hwnd, "ahk_id " MainGui.Hwnd)
 		}
 	}
