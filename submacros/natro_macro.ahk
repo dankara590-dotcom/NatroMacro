@@ -10194,6 +10194,8 @@ nm_AdvancedGUI(init:=0){
 		Remember that most of these settings are experimental and mainly intended for debugging and testing purposes!
 		)", "Advanced Settings", 0x40040 " T20"
 	}
+	; Reapply the dark, flat control theme when Advanced is opened after startup.
+	ApplyNatroDarkTheme()
 }
 DangerInfo(*) => MsgBox("
 	(
