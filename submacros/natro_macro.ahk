@@ -359,7 +359,7 @@ nm_importConfig()
 	global
 	local config := Map() ; store default values, these are loaded initially
 
-	config["Settings"] := Map("AlwaysOnTop", 0)
+	config["Settings"] := Map("AlwaysOnTop", 0
 		, "MoveSpeedNum", 28
 		, "MoveMethod", "Cannon"
 		, "SprinklerType", "Supreme"
