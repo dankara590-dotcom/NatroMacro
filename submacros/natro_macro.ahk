@@ -2558,15 +2558,17 @@ nm_MajorUpdateHelp(*)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 OnExit(GetOut)
 MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", "Natro Macro (Loading 0%)")
+; Custom dark theme for the main Natro Macro window.
+MainGui.BackColor := "171B26"
 WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
 MainGui.Show("x" GuiX " y" GuiY " w490 h275")
 SetLoadingProgress(percent) => MainGui.Title := "Natro Macro (Loading " Round(percent) "%)"
 MainGui.OnEvent("Close", (*) => ExitApp())
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.SetFont("w700")
 MainGui.Add("Text", "x5 y241 w80 -Wrap +BackgroundTrans", "Current Field:")
 MainGui.Add("Text", "x177 y241 w30 +BackgroundTrans", "Status:")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Button", "x82 y240 w10 h15 vcurrentFieldUp Disabled", "<").OnEvent("Click", nm_currentFieldUp)
 MainGui.Add("Button", "x165 y240 w10 h15 vcurrentFieldDown Disabled", ">").OnEvent("Click", nm_currentFieldDown)
 MainGui.Add("Text", "x92 y240 w73 +center +BackgroundTrans +border vCurrentField", CurrentField:=FieldName%CurrentFieldNum%)
@@ -2585,7 +2587,7 @@ MainGui.Add("Picture", "+BackgroundTrans x" 494-VersionWidth-48 " y263 w21 h16 v
 Gdip_DisposeImage(pBM), DllCall("DeleteObject", "Ptr", hBM)
 
 ; control buttons
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Button", "x5 y260 w65 h20 -Wrap Disabled vStartButton", " Start (" StartHotkey ")").OnEvent("Click", nm_StartButton)
 MainGui.Add("Button", "x75 y260 w65 h20 -Wrap Disabled vPauseButton", " Pause (" PauseHotkey ")").OnEvent("Click", nm_PauseButton)
 MainGui.Add("Button", "x145 y260 w65 h20 -Wrap Disabled vStopButton", " Stop (" StopHotkey ")").OnEvent("Click", nm_StopButton)
@@ -2607,12 +2609,12 @@ if (TimersOpen = 1)
 ; GATHER TAB
 ; ------------------------
 TabCtrl.UseTab("Gather") ; not needed since TabCtrl creation defaults to using first tab, but specified for readability
-MainGui.SetFont("w700 Underline")
+MainGui.SetFont("w700 Underline cF2C14E")
 MainGui.Add("Text", "x0 y25 w126 +center +BackgroundTrans", "Gathering")
 MainGui.Add("Text", "x126 y25 w205 +center +BackgroundTrans", "Pattern")
 MainGui.Add("Text", "x331 y25 w83 +center +BackgroundTrans", "Until")
 MainGui.Add("Text", "x414 y25 w86 +center +BackgroundTrans", "Sprinkler")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x2 y39 w124 +center +BackgroundTrans", "Field Rotation")
 MainGui.Add("Text", "x126 y25 w1 h206 0x7") ; 0x7 = SS_BLACKFRAME - faster drawing of lines since no text rendered
 MainGui.Add("Text", "x130 y39 w112 +center +BackgroundTrans", "Pattern Shape")
@@ -2631,7 +2633,7 @@ MainGui.SetFont("w700")
 MainGui.Add("Text", "x4 y61 w10 +BackgroundTrans", "1:")
 MainGui.Add("Text", "xp yp+60 wp +BackgroundTrans", "2:")
 MainGui.Add("Text", "xp yp+60 wp +BackgroundTrans", "3:")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 
 (GuiCtrl := MainGui.Add("DropDownList", "x18 y57 w106 Disabled vFieldName1", fieldnamelist)).Text := FieldName1, GuiCtrl.OnEvent("Change", nm_FieldSelect1)
 SetLoadingProgress(3)
@@ -2774,7 +2776,7 @@ MainGui.SetFont("w700")
 MainGui.Add("Text", "x15 y28 w225 +wrap +backgroundtrans cWhite", "Development")
 MainGui.Add("Text", "x261 y28 w225 +wrap +backgroundtrans cWhite", "Supporters")
 
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x18 y43 w225 +wrap +backgroundtrans cWhite", "Special Thanks to the developers and testers!`nClick the names to view their Discord profiles!")
 MainGui.Add("Text", "x264 y43 w180 +wrap +backgroundtrans cWhite", "Thank you for your donations and contributions to this project!")
 
@@ -2797,7 +2799,7 @@ MainGui.Add("GroupBox", "x170 y168 w160 h62 vAutoClickerButton", "AutoClicker ("
 MainGui.Add("GroupBox", "x335 y24 w160 h84", "Macro Tools")
 MainGui.Add("GroupBox", "x335 y108 w160 h60", "Discord Tools")
 MainGui.Add("GroupBox", "x335 y168 w160 h62", "Bugs and Suggestions")
-MainGui.SetFont("s9 cDefault Norm", "Tahoma")
+MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 ;hive tools
 MainGui.Add("Button", "x10 y40 w150 h40 vBasicEggHatcherButton Disabled", "Gifted Basic Bee`nAuto-Hatcher").OnEvent("Click", nm_BasicEggHatcher)
 MainGui.Add("Button", "x10 y82 w150 h40 vBitterberryFeederButton Disabled", "Bitterberry`nAuto-Feeder").OnEvent("Click", nm_BitterberryFeeder)
@@ -2819,7 +2821,7 @@ MainGui.Add("Button", "x340 y124 w150 h40 vNightAnnouncementGUI Disabled", "Nigh
 ;reporting
 MainGui.Add("Button", "x340 y184 w150 h20 vReportBugButton Disabled", "Report Bugs").OnEvent("Click", nm_ReportBugButton)
 MainGui.Add("Button", "x340 y206 w150 h20 vMakeSuggestionButton Disabled", "Make Suggestions").OnEvent("Click", nm_MakeSuggestionButton)
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 
 ; STATUS TAB
 ; ------------------------
@@ -2828,7 +2830,7 @@ MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x5 y23 w240 h210", "Status Log")
 MainGui.Add("GroupBox", "x250 y23 w245 h160", "Stats")
 MainGui.Add("GroupBox", "x250 y185 w245 h48", "Discord Integration")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 
 MainGui.Add("CheckBox", "x85 y23 Disabled vStatusLogReverse Checked" StatusLogReverse, "Reverse Order").OnEvent("Click", nm_StatusLogReverseCheck)
 MainGui.Add("Text", "x10 y37 w230 r15 +BackgroundTrans -Wrap vstatuslog")
@@ -2837,7 +2839,7 @@ MainGui.SetFont("w700")
 MainGui.Add("Text", "x255 y40", "Total")
 MainGui.Add("Text", "x375 y40", "Session")
 
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x255 y55 w119 h120 -Wrap vTotalStats")
 MainGui.Add("Text", "x375 y55 w119 h120 -Wrap vSessionStats")
 MainGui.Add("Button", "x290 y39 w50 h15 vResetTotalStats Disabled", "Reset").OnEvent("Click", nm_ResetTotalStats)
@@ -2856,7 +2858,7 @@ MainGui.Add("GroupBox", "x170 y25 w160 h35", "Input")
 MainGui.Add("GroupBox", "x170 y65 w160 h170", "Reconnect")
 MainGui.Add("GroupBox", "x335 y25 w160 h165", "Character")
 MainGui.Add("GroupBox", "x335 y190 w160 h45", "Updates")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 
 ;gui settings
 MainGui.Add("CheckBox", "x10 y73 Disabled vAlwaysOnTop Checked" AlwaysOnTop, "Always On Top").OnEvent("Click", nm_AlwaysOnTop)
@@ -2874,7 +2876,7 @@ SetLoadingProgress(29)
 MainGui.Add("Text", "x10 y110 w60 +BackgroundTrans", "Hive Slot:")
 MainGui.SetFont("s6")
 MainGui.Add("Text", "x61 y112 w60 +BackgroundTrans", "(6-5-4-3-2-1)")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x110 y109 w34 h16 0x201 +Center")
 (GuiCtrl := MainGui.Add("UpDown", "Range1-6 vHiveSlot Disabled", HiveSlot)).Section := "Settings", GuiCtrl.OnEvent("Change", nm_saveConfig)
 MainGui.Add("Text", "x10 y125 w110 +BackgroundTrans", "My Hive Has:")
@@ -2916,7 +2918,7 @@ MainGui.SetFont("w1000 s11")
 MainGui.Add("Text", "x269 yp-2 +BackgroundTrans", ":")
 MainGui.SetFont("s6 w700")
 MainGui.Add("Text", "x295 yp+5 +BackgroundTrans", "UTC")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Button", "x315 yp-2 w10 h15 vReconnectTimeHelp Disabled", "?").OnEvent("Click", nm_ReconnectTimeHelp)
 (GuiCtrl := MainGui.Add("CheckBox", "x176 yp+17 w132 h15 vPublicFallback Disabled Checked" PublicFallback, "Fallback to Public Server")).Section := "Settings", GuiCtrl.OnEvent("Click", nm_saveConfig)
 MainGui.Add("Button", "x315 yp w10 h15 vPublicFallbackHelp Disabled", "?").OnEvent("Click", nm_PublicFallbackHelp)
@@ -2930,7 +2932,7 @@ nm_UpdateDetectedApplication()
 MainGui.Add("Text", "x345 y40 w110 +BackgroundTrans", "Movement Speed:")
 MainGui.SetFont("s6")
 MainGui.Add("Text", "x345 y55 w80 +right +BackgroundTrans", "(WITHOUT HASTE)")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Edit", "x438 y43 w43 r1 limit5 vMoveSpeedNum Disabled", MoveSpeedNum).OnEvent("Change", nm_moveSpeed)
 (GuiCtrl := MainGui.Add("CheckBox", "x345 y68 w125 h15 vNewWalk Disabled Checked" NewWalk, "MoveSpeed Correction")).Section := "Settings", GuiCtrl.OnEvent("Click", nm_saveConfig)
 MainGui.Add("Button", "x475 y68 w10 h15 vNewWalkHelp Disabled", "?").OnEvent("Click", nm_NewWalkHelp)
@@ -2967,7 +2969,7 @@ MainGui.Add("Button", "x250 y21 w246 h18 vKillSubTab", "Kill").OnEvent("Click", 
 ;collect
 MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x5 y42 w125 h124 vCollectGroupBox", "Collect")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 (GuiCtrl := MainGui.Add("CheckBox", "x10 y57 vClockCheck Disabled Checked" ClockCheck, "Clock (tickets)")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "x10 yp+18 w50 vMondoBuffCheck Disabled Checked" MondoBuffCheck, "Mondo")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 MondoActionList := ["Buff", "Kill"], PMondoGuid && MondoActionList.Push("Tag", "Guid"), MondoActionList.Default := "", MondoActionList.Length := 4
@@ -2991,7 +2993,7 @@ MainGui.Add("CheckBox", "x+4 yp+5 vAntPassBuyCheck Disabled Checked" AntPassBuyC
 ;memory match
 MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x5 y168 w125 h68 vMemoryMatchGroupBox", "Memory Match")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 (GuiCtrl := MainGui.Add("CheckBox", "x10 yp+15 w58 vNormalMemoryMatchCheck Disabled Checked" NormalMemoryMatchCheck, "Normal")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 MainGui.Add("CheckBox", "xp yp+18 wp vNightMemoryMatchCheck Disabled Checked" NightMemoryMatchCheck, "Night").OnEvent("Click", nm_NightMemoryMatchCheck)
 (GuiCtrl := MainGui.Add("CheckBox", "xp+58 yp-18 wp vMegaMemoryMatchCheck Disabled Checked" MegaMemoryMatchCheck, "Mega")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3000,7 +3002,7 @@ MainGui.Add("Button", "x43 yp+16 w49 h16 vMemoryMatchOptions Disabled", "Options
 ;dispensers
 MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x135 y42 w165 h105 vDispensersGroupBox", "Dispensers")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 (GuiCtrl := MainGui.Add("CheckBox", "x140 y57 vHoneyDisCheck Disabled Checked" HoneyDisCheck, "Honey")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "xp yp+18 vTreatDisCheck Disabled Checked" TreatDisCheck, "Treat")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "xp yp+18 vBlueberryDisCheck Disabled Checked" BlueberryDisCheck, "Blueberry")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3013,7 +3015,7 @@ MainGui.SetFont("s8 cDefault Norm", "Tahoma")
 beesmasActive := 0
 MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x135 y149 w360 h87 vBeesmasGroupBox", "Beesmas (Inactive)")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["warninggui"])
 MainGui.Add("Picture", "+BackgroundTrans x261 yp w14 h14 vBeesmasFailImage", "HBITMAP:*" hBM).OnEvent("Click", BeesmasActiveFail)
 DllCall("DeleteObject", "ptr", hBM)
@@ -3038,7 +3040,7 @@ else
 ;Blender
 MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x305 y42 w190 h105 vBlenderGroupBox", "Blender")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 loop 3 {
 	xCoords := 256 + (62 * A_index)
 	MainGui.Add("Button", "x" xCoords " y124 w40 h15 vBlenderAdd" A_index " Disabled", (BlenderItem%A_index% = "None") ? "Add" : "Clear").OnEvent("Click", nm_setBlenderData)
@@ -3054,7 +3056,7 @@ MainGui.Add("Text", "x435 y106 vBlenderAmountText Hidden", "Amount")
 MainGui.Add("Text", "x435 y50 h13 vBlenderRepeatText Hidden", "Repeat")
 MainGui.SetFont("w700 underline")
 MainGui.Add("Text", "x332 y58 w80 vblendertitle1 Hidden", "Add Item")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x307 y74 w103 h1 vblenderline1 Hidden 0x7")
 MainGui.Add("Text", "x409 y49 w1 h97 vblenderline2 Hidden 0x7")
 MainGui.Add("Text", "x410 y64 w83 h1 vblenderline3 Hidden 0x7")
@@ -3063,17 +3065,17 @@ MainGui.Add("Text", "x431 y86 w41 h16 +Center +0x200 vBlenderIndexNum Hidden")
 MainGui.Add("UpDown", "vBlenderIndex Range1-999 Hidden", 1)
 MainGui.Add("CheckBox", "x427 y69 w60 vBlenderIndexOption Hidden", "Infinite").OnEvent("Click", nm_BlenderIndexOption)
 MainGui.Add("Picture", "x336 y80 w40 h40 vBlenderItem Hidden +0xE")
-MainGui.SetFont("s8 cDefault Bold", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Bold", "Segoe UI")
 MainGui.Add("Button", "x312 y95 w18 h18 vBlenderLeft Hidden", "<").OnEvent("Click", ba_AddBlenderItemButton)
 MainGui.Add("Button", "x385 y95 w18 h18 vBlenderRight Hidden", ">").OnEvent("Click", ba_AddBlenderItemButton)
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Button", "x318 y125 w80 h16 +Center vBlenderAddSlot Hidden").OnEvent("Click", ba_AddBlenderItem)
 
 ;KILL
 ;bugrun
 MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x10 y42 w134 h188 vBugRunGroupBox Hidden", "Bug Run")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("CheckBox", "x76 y43 vBugRunCheck Disabled Hidden", "Select All").OnEvent("Click", nm_BugRunCheck)
 MainGui.Add("Text", "x16 y62 +BackgroundTrans Hidden vTextMonsterRespawnPercent", "–       %")
 MainGui.Add("Text", "x52 y55 w80 +BackgroundTrans +Center vTextMonsterRespawn Hidden", "Monster Respawn Time")
@@ -3102,7 +3104,7 @@ MainGui.Add("Text", "x40 y100 w1 h124 0x7 Hidden vTextLineBugRun2")
 ;stingers
 MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x149 y42 w341 h60 vStingersGroupBox Hidden", "Stingers")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("CheckBox", "x217 y43 vStingerCheck Disabled Hidden Checked" StingerCheck, "Kill Vicious Bee").OnEvent("Click", nm_saveStingers)
 (GuiCtrl := MainGui.Add("CheckBox", "x315 y43 vStingerDailyBonusCheck Disabled Hidden Checked" StingerDailyBonusCheck, "Only Daily Bonus")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 MainGui.Add("Text", "x168 y69 +BackgroundTrans Hidden vTextFields", "Fields:")
@@ -3131,7 +3133,7 @@ lowBees(fieldName, ctrl, info) {
 ;bosses
 MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x149 y104 w341 h126 vBossesGroupBox Hidden", "Bosses")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Button", "x209 y104 w12 h14 vBossConfigHelp Disabled Hidden", "?").OnEvent("Click", nm_BossConfigHelp)
 (GuiCtrl := MainGui.Add("CheckBox", "x152 y123 vKingBeetleCheck Disabled Hidden Checked" KingBeetleCheck, "King Beetle")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "xp yp+21 vTunnelBearCheck Disabled Hidden Checked" TunnelBearCheck, "Tunnel Bear")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3188,7 +3190,7 @@ TabCtrl.UseTab("Boost")
 MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x10 y25 w285 h72", "Field Boost")
 MainGui.Add("GroupBox", "x10 y97 w285 h138", "Hotbar Slots")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 
 ;field booster
 MainGui.Add("Text", "x15 y40 +BackgroundTrans Section", "1:")
@@ -3213,7 +3215,7 @@ MainGui.SetFont("w700")
 
 ;shrine
 MainGui.Add("GroupBox", "x300 y25 w192 h105", "Wind Shrine")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 loop 2 {
 	xCoords := 246 + (86 * A_Index)
 	MainGui.Add("Button", "x" xCoords " y107 w40 h13 vShrineAdd" A_Index " Disabled", (ShrineItem%A_Index% = "None") ? "Add" : "Clear").OnEvent("Click", ba_setShrineData)
@@ -3228,7 +3230,7 @@ MainGui.Add("Text", "x430 y89 vShrineAmountText Hidden", "Amount")
 MainGui.Add("Text", "x430 y33 vShrineRepeatText Hidden", "Repeat")
 MainGui.SetFont("w700 underline")
 MainGui.Add("Text", "x327 y41 w80 vshrinetitle1 Hidden", "Add Item")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x302 y57 w103 h1 vShrineline1 Hidden 0x7")
 MainGui.Add("Text", "x404 y32 w1 h97 vShrineline2 Hidden 0x7")
 MainGui.Add("Text", "x405 y47 w83 h1 vShrineline3 Hidden 0x7")
@@ -3258,12 +3260,12 @@ Loop 6
 nm_HotbarWhile()
 MainGui.Add("Button", "x200 y34 w90 h30 vAutoFieldBoostButton Disabled", (AutoFieldBoostActive ? "Auto Field Boost`n[ON]" : "Auto Field Boost`n[OFF]")).OnEvent("Click", nm_autoFieldBoostGui)
 MainGui.SetFont("w700")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 
 ;stickers
 MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x300 y130 w192 h105", "Stickers")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("CheckBox", "x305 yp+16 vStickerStackCheck Disabled Checked" StickerStackCheck, "Sticker Stack").OnEvent("Click", nm_StickerStackCheck)
 MainGui.Add("Text", "xp+6 yp+13 +BackgroundTrans", "\__")
 MainGui.Add("Text", "x+0 yp+4 w36 +Center +BackgroundTrans Section", "Timer:")
@@ -3304,7 +3306,7 @@ petalQuestDisclaimer := Msgbox.Bind(
 	. "`n`nIT IS EXPECTED THAT PETAL QUESTS TAKE A LONG TIME, especially high-tier quests like Riley/Bucko at 250+ quests completed"
 	, "Petal Quest Warning", "Owner" MainGui.Hwnd)
 
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 (GuiCtrl := MainGui.Add("CheckBox", "x80 y23 vPolarQuestCheck Disabled Checked" PolarQuestCheck, "Enable")).Section := "Quests", GuiCtrl.OnEvent("Click", nm_PolarQuestCheck)
 (GuiCtrl := MainGui.Add("CheckBox", "x15 y37 vPolarQuestGatherInterruptCheck Disabled Checked" PolarQuestGatherInterruptCheck, "Allow Gather Interrupt")).Section := "Quests", GuiCtrl.OnEvent("Click", nm_saveConfig)
 MainGui.Add("Text", "x8 y51 w145 h78 vPolarQuestProgress", StrReplace(PolarQuestProgress, "|", "`n"))
@@ -3337,7 +3339,7 @@ MainGui.Add("CheckBox", "x340 y145 vRileyQuestGatherInterruptCheck Disabled Chec
 MainGui.Add("Text", "x333 y159 w158 h78 vRileyQuestProgress", StrReplace(RileyQuestProgress, "|", "`n"))
 
 MainGui.SetFont("w700")
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 
 ;PLANTERS TAB
 ;------------------------
@@ -3436,7 +3438,7 @@ MainGui.Add("Text", "x375 y61 w100 h20 +Center +BackgroundTrans vTextZone4" hidd
 MainGui.Add("Text", "x375 y128 w100 h20 +Center +BackgroundTrans vTextZone5" hidden, "-- 25 bee zone --")
 MainGui.Add("Text", "x375 y153 w100 h20 +Center +BackgroundTrans vTextZone6" hidden, "-- 35 bee zone --")
 
-MainGui.SetFont("s8 cDefault Norm", "Tahoma")
+MainGui.SetFont("s8 cE8EDF5 Norm", "Segoe UI")
 (GuiCtrl := MainGui.Add("CheckBox", "x258 y72 vDandelionFieldCheck Disabled Checked" DandelionFieldCheck hidden, "Dandelion (COM)")).Section := "Planters", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "xp y86 vSunflowerFieldCheck Disabled Checked" SunflowerFieldCheck hidden, "Sunflower (SAT)")).Section := "Planters", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "xp y100 vMushroomFieldCheck Disabled Checked" MushroomFieldCheck hidden, "Mushroom (MOT)")).Section := "Planters", GuiCtrl.OnEvent("Click", nm_saveConfig)
