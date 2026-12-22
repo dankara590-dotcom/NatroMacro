@@ -23048,8 +23048,19 @@ ApplyNatroDarkTheme() {
 	}
 	try {
 		; Use Windows' dark control theme for tabs, buttons, lists, edits and checkboxes.
-		for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd)
+		for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
 			DllCall("uxtheme\\SetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
+			; Flatten standard push buttons so they fit the cleaner interface.
+			className := Buffer(128, 0)
+			DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64)
+			if (StrGet(className) = "Button") {
+				getStyle := (A_PtrSize = 8) ? "GetWindowLongPtr" : "GetWindowLong"
+				setStyle := (A_PtrSize = 8) ? "SetWindowLongPtr" : "SetWindowLong"
+				style := DllCall(getStyle, "Ptr", hwnd, "Int", -16, "Ptr")
+				DllCall(setStyle, "Ptr", hwnd, "Int", -16, "Ptr", style | 0x8000, "Ptr")
+				DllCall("SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x27)
+			}
+		}
 	} catch {
 		; Keep the standard controls if the OS does not expose the dark theme.
 	}
