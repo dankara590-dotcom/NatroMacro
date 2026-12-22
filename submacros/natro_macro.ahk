@@ -2604,14 +2604,26 @@ for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend"
 
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc","Credits"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
-(TabCtrl := MainGui.Add("Tab", "x0 y-1 w650 h240 -Wrap +0x80 +0x200", TabArr)).OnEvent("Change", nm_TabChanged)
-SendMessage 0x1329, 0, (32 << 16) | 112, , TabCtrl ; vertical navigation: 112px sidebar, 32px rows
-; Persistent page header lives outside the tab pages; the legacy content starts below it.
+(TabCtrl := MainGui.Add("Tab", "x0 y-1 w650 h240 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
+; The native tab controller stays hidden; custom static controls provide the sidebar.
 TabCtrl.UseTab(0)
+MainGui.Add("Text", "x0 y0 w130 h239 Background202735 vSidebarBg")
+MainGui.Add("Text", "x12 y8 w106 h18 +BackgroundTrans cF2C14E vSidebarTitle", "NATRO  /  MACRO")
+MainGui.Add("Text", "x12 y28 w106 h14 +BackgroundTrans c8793A8", "CONTROL PANEL")
+MainGui.Add("Text", "x10 y43 w110 h1 0x7 vSidebarDivider")
+NavControls := []
+for index, tabName in TabArr {
+	navY := 49 + (index - 1) * 19
+	nav := MainGui.Add("Text", "x8 y" navY " w114 h17 +0x100 +0x200 +Center Background252C39 cC4CBD8 vNavItem" index, tabName)
+	nav.OnEvent("Click", nm_NavButton.Bind(index))
+	NavControls.Push(nav)
+}
+; Persistent page header lives outside the tab pages; the legacy content starts below it.
 MainGui.Add("Text", "x130 y0 w520 h22 Background202735 vPageHeaderBg")
 MainGui.Add("Text", "x145 y3 w480 h18 +BackgroundTrans cF2C14E vPageTitle", "GATHER")
 MainGui.Add("Text", "x130 y22 w520 h1 0x7 vPageHeaderDivider")
 TabCtrl.UseTab("Gather")
+TabCtrl.Visible := false
 ; check for update
 try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
 , Map("accept", "application/vnd.github+json", "X-GitHub-Api-Version", "2022-11-28"))
@@ -3572,6 +3584,7 @@ MainGui["StopButton"].Enabled := 1
 ; Reflow the legacy tab-page controls into a wide content canvas beside vertical navigation.
 ; Controls retain their original variables, event handlers, and tab membership.
 nm_LayoutMainGui()
+nm_TabChanged()
 ; Apply the native dark theme after all main-window controls have been created.
 ApplyNatroDarkTheme()
 
@@ -3593,9 +3606,21 @@ if (A_Args.Has(1) && (A_Args[1] = 1)){
 return
 
 nm_TabChanged(*) {
-	global MainGui, TabCtrl, TabArr
-	try MainGui["PageTitle"].Text := StrUpper(TabArr[TabCtrl.Value])
-	TabCtrl.Focus()
+	global MainGui, TabCtrl, TabArr, NavControls
+	index := TabCtrl.Value
+	try MainGui["PageTitle"].Text := StrUpper(TabArr[index])
+	for i, nav in NavControls {
+		if (i = index)
+			nav.Opt("Background34415A cF2C14E")
+		else
+			nav.Opt("Background252C39 cC4CBD8")
+	}
+}
+
+nm_NavButton(index, GuiCtrl, *) {
+	global TabCtrl
+	TabCtrl.Choose(index)
+	nm_TabChanged()
 }
 
 nm_LayoutMainGui(){
@@ -3605,8 +3630,8 @@ nm_LayoutMainGui(){
 			continue
 		try {
 			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
-			; The old tab-page canvas occupies y=0..238; footer and action controls stay fixed.
-			if (y >= 0 && y < 239 && x >= 0 && x < 520)
+			; Shift only legacy page content; custom sidebar, header, footer and action rail remain fixed.
+			if (y >= 0 && y < 239 && x >= 130 && x < 520)
 				ControlMove(x + 130, y, w, h, hwnd, "ahk_id " MainGui.Hwnd)
 		}
 	}
