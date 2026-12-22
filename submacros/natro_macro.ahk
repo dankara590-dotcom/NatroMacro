@@ -110,6 +110,7 @@ OnMessage(0x5558, nm_AmuletPrompt)
 OnMessage(0x5559, nm_FindItem)
 OnMessage(0x5560, nm_copyDebugLog)
 OnMessage(0x0020, nm_WM_SETCURSOR)
+OnMessage(0x0111, nm_WM_COMMAND_SOUND)
 
 ; set version identifier
 VersionID := "1.1.2"
@@ -3647,19 +3648,33 @@ return
 
 nm_AddNavTab(tabName) {
 	global MainGui, NavControls, TabCtrl
+	static iconGlyphs := Map(
+		"Gather", 0xE707,         ; Map pin
+		"Collect/Kill", 0xE7E6,   ; Broom
+		"Boost", 0xE945,          ; Lightning
+		"Quests", 0xE73A,         ; Checklist
+		"Planters", 0xE8BE,       ; Leaf
+		"Status", 0xE930,         ; Status check
+		"Settings", 0xE713,       ; Settings
+		"Misc", 0xE712,           ; More
+		"Advanced", 0xE943        ; Developer tools
+	)
 	TabCtrl.UseTab(0)
 	index := NavControls.Length + 1
 	navY := 58 + (index - 1) * 27
+	MainGui.SetFont("s11 c8793A8", "Segoe MDL2 Assets")
+	icon := MainGui.Add("Text", "x13 y" navY " w20 h23 +0x100 +0x200 +Center Background252C39 c8793A8", Chr(iconGlyphs.Get(tabName, 0xE712)))
+	icon.OnEvent("Click", nm_NavButton.Bind(index))
 	MainGui.SetFont("s9 w600 cC4CBD8", "Segoe UI")
-	nav := MainGui.Add("Text", "x12 y" navY " w130 h23 +0x100 +0x200 +Left Background252C39 cC4CBD8 vNavItem" index, tabName)
-	MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
+	nav := MainGui.Add("Text", "x38 y" navY " w100 h23 +0x100 +0x200 +Left Background252C39 cC4CBD8 vNavItem" index, tabName)
 	nav.OnEvent("Click", nm_NavButton.Bind(index))
-	NavControls.Push(nav)
+	MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
+	NavControls.Push({Icon: icon, Label: nav})
 	return nav
 }
 
 nm_TabChanged(*) {
-	global MainGui, TabCtrl, TabArr, NavControls
+	global MainGui, TabCtrl, TabArr, NavControls, NavIndicatorY, NavIndicatorTarget, NavIndicatorTimer
 	index := TabCtrl.Value
 	try MainGui["PageTitle"].Text := StrUpper(TabArr[index])
 	; Keep the header useful: show the purpose of the selected workspace, not a static label.
@@ -3675,19 +3690,105 @@ nm_TabChanged(*) {
 		"Advanced", "ADVANCED CONFIGURATION"
 	)
 	try MainGui["HeaderContext"].Text := pageContext.Get(TabArr[index], "CONFIGURATION")
-	try MainGui["NavActiveBar"].Move(7, 58 + (index - 1) * 27, 3, 23)
 	for i, nav in NavControls {
-		if (i = index)
-			nav.Opt("Background34415A cF2C14E")
-		else
-			nav.Opt("Background252C39 cC4CBD8")
+		if (i = index) {
+			nav.Icon.Opt("Background34415A cF2C14E")
+			nav.Label.Opt("Background34415A cF2C14E")
+		} else {
+			nav.Icon.Opt("Background252C39 c8793A8")
+			nav.Label.Opt("Background252C39 cC4CBD8")
+		}
+	}
+	targetY := 58 + (index - 1) * 27
+	if !IsSet(NavIndicatorY) {
+		NavIndicatorY := targetY
+		MainGui["NavActiveBar"].Move(7, targetY, 3, 23)
+	} else {
+		NavIndicatorTarget := targetY
+		if !IsSet(NavIndicatorTimer)
+			NavIndicatorTimer := nm_AdvanceNavIndicator
+		if (Abs(NavIndicatorTarget - NavIndicatorY) > 1)
+			SetTimer(NavIndicatorTimer, 10)
 	}
 }
 
 nm_NavButton(index, GuiCtrl, *) {
-	global TabCtrl
+	global TabCtrl, MainGui, GuiTransparency, TabFadeCurrent, TabFadeTarget, TabFadeTimer
+	if (TabCtrl.Value = index)
+		return
+	; A very short, low-contrast fade masks the native tab-page redraw without hiding the window.
+	baseAlpha := Max(0, 255 - Floor(GuiTransparency * 2.55))
+	TabFadeCurrent := Max(0, baseAlpha - 30)
+	TabFadeTarget := baseAlpha
+	if !IsSet(TabFadeTimer)
+		TabFadeTimer := nm_TabFadeTick
+	WinSetTransparent TabFadeCurrent, MainGui
 	TabCtrl.Choose(index)
 	nm_TabChanged()
+	SetTimer(TabFadeTimer, 8)
+}
+
+nm_TabFadeTick(*) {
+	global MainGui, TabFadeCurrent, TabFadeTarget, TabFadeTimer
+	TabFadeCurrent := Min(TabFadeTarget, TabFadeCurrent + 8)
+	WinSetTransparent TabFadeCurrent, MainGui
+	if (TabFadeCurrent >= TabFadeTarget)
+		SetTimer(TabFadeTimer, 0)
+}
+
+nm_AdvanceNavIndicator(*) {
+	global MainGui, NavIndicatorY, NavIndicatorTarget, NavIndicatorTimer
+	delta := NavIndicatorTarget - NavIndicatorY
+	if (Abs(delta) < 1.5) {
+		NavIndicatorY := NavIndicatorTarget
+		SetTimer(NavIndicatorTimer, 0)
+	} else
+		NavIndicatorY += delta * 0.42
+	MainGui["NavActiveBar"].Move(7, Round(NavIndicatorY), 3, 23)
+}
+
+; Play a quiet 30 ms synthesized UI tick for native buttons, pictures and clickable text icons.
+nm_WM_COMMAND_SOUND(wParam, lParam, msg, hwnd) {
+	global MainGui
+	if (!IsSet(MainGui) || !lParam || ((wParam >> 16) & 0xFFFF) != 0)
+		return
+	try {
+		if (DllCall("GetAncestor", "Ptr", lParam, "UInt", 2, "Ptr") = MainGui.Hwnd)
+			nm_PlayUIClick()
+	}
+}
+
+nm_PlayUIClick() {
+	static wave := nm_CreateUIClickWave()
+	DllCall("winmm\\PlaySoundW", "Ptr", wave.Ptr, "Ptr", 0, "UInt", 0x0001 | 0x0004)
+}
+
+nm_CreateUIClickWave() {
+	sampleRate := 22050
+	sampleCount := 660
+	wave := Buffer(44 + sampleCount * 2, 0)
+	NumPut("UInt", 0x46464952, wave, 0)       ; RIFF
+	NumPut("UInt", 36 + sampleCount * 2, wave, 4)
+	NumPut("UInt", 0x45564157, wave, 8)       ; WAVE
+	NumPut("UInt", 0x20746D66, wave, 12)      ; fmt
+	NumPut("UInt", 16, wave, 16)
+	NumPut("UShort", 1, wave, 20)             ; PCM
+	NumPut("UShort", 1, wave, 22)             ; Mono
+	NumPut("UInt", sampleRate, wave, 24)
+	NumPut("UInt", sampleRate * 2, wave, 28)
+	NumPut("UShort", 2, wave, 32)
+	NumPut("UShort", 16, wave, 34)
+	NumPut("UInt", 0x61746164, wave, 36)      ; data
+	NumPut("UInt", sampleCount * 2, wave, 40)
+	duration := sampleCount / sampleRate
+	Loop sampleCount {
+		t := (A_Index - 1) / sampleRate
+		envelope := Exp(-t * 115)
+		frequency := 1180 - (360 * t / duration)
+		sample := Round(Sin(6.28318530718 * frequency * t) * envelope * 2700)
+		NumPut("Int16", sample, wave, 42 + (A_Index * 2))
+	}
+	return wave
 }
 
 nm_AddUIPanel(x, y, w, h, accent := "596A86", panelName := "", hidden := false) {
@@ -3711,7 +3812,7 @@ nm_LayoutMainGui(){
 			continue
 		isNavControl := false
 		for nav in NavControls {
-			if (hwnd = nav.Hwnd) {
+			if (hwnd = nav.Icon.Hwnd || hwnd = nav.Label.Hwnd) {
 				isNavControl := true
 				break
 			}
