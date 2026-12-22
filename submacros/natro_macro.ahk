@@ -3631,6 +3631,8 @@ nm_NavButton(index, GuiCtrl, *) {
 
 nm_LayoutMainGui(){
 	global MainGui, TabCtrl, MainGuiLayoutDone, NavControls
+	oldControlDelay := A_ControlDelay
+	SetControlDelay(-1)
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
 		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["SidebarBg"].Hwnd || hwnd = MainGui["SidebarTitle"].Hwnd || hwnd = MainGui["SidebarSubtitle"].Hwnd || hwnd = MainGui["SidebarDivider"].Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd)
 			continue
@@ -3650,6 +3652,7 @@ nm_LayoutMainGui(){
 				ControlMove(x + 130, y, w, h, hwnd, "ahk_id " MainGui.Hwnd)
 		}
 	}
+	SetControlDelay(oldControlDelay)
 	MainGuiLayoutDone := true
 }
 
@@ -10100,6 +10103,8 @@ nm_AdvancedGUI(init:=0){
 	MainGui.Add("Button", "x15 y164 w220 h22 vMainLoopPriorityButton", "Main Loop Priority List").OnEvent("Click", nm_priorityListGui)
 	; Advanced can be created after startup; move only its newly-created controls into the wide content pane.
 	if (MainGuiLayoutDone) {
+		oldControlDelay := A_ControlDelay
+		SetControlDelay(-1)
 		for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
 			if existingControls.Has(hwnd)
 				continue
@@ -10109,6 +10114,7 @@ nm_AdvancedGUI(init:=0){
 					ControlMove(x + 130, y, w, h, hwnd, "ahk_id " MainGui.Hwnd)
 			}
 		}
+		SetControlDelay(oldControlDelay)
 	}
 	if (init = 1)
 	{
