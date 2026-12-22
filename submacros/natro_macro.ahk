@@ -5207,6 +5207,9 @@ nm_CollectKillButton(GuiCtrl, *){
 	p := (GuiCtrl.Name = "KillSubTab")
 	MainGui["CollectSubTab"].Enabled := p
 	MainGui["KillSubTab"].Enabled := !p
+	; The disabled sub-tab is the selected view; give it the same active treatment as the main sidebar.
+	MainGui["CollectSubTab"].Opt(p ? "Background252C39 cC4CBD8" : "Background34415A cF2C14E")
+	MainGui["KillSubTab"].Opt(p ? "Background34415A cF2C14E" : "Background252C39 cC4CBD8")
 
 	for i,c in [0,1] ; hide first, then show
 	{
