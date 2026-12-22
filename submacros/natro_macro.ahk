@@ -2609,8 +2609,11 @@ TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Setting
 ; The native tab strip stays underneath the custom sidebar/header overlay; its page engine remains visible and functional.
 TabCtrl.UseTab(0)
 MainGui.Add("Text", "x0 y0 w150 h379 Background202735 vSidebarBg")
+MainGui.SetFont("s10 w700 cF2C14E", "Segoe UI")
 MainGui.Add("Text", "x14 y9 w122 h20 +BackgroundTrans cF2C14E vSidebarTitle", "NATRO  /  MACRO")
+MainGui.SetFont("s8 w700 c8793A8", "Segoe UI")
 MainGui.Add("Text", "x14 y31 w122 h14 +BackgroundTrans c8793A8 vSidebarSubtitle", "CONTROL PANEL")
+MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x12 y50 w126 h1 0x7 vSidebarDivider")
 MainGuiLayoutDone := false
 NavControls := []
@@ -2618,10 +2621,13 @@ for index, tabName in TabArr
 	nm_AddNavTab(tabName)
 ; Persistent page header lives outside the tab pages; the legacy content starts below it.
 MainGui.Add("Text", "x150 y0 w650 h30 Background202735 vPageHeaderBg")
-MainGui.Add("Text", "x166 y5 w610 h20 +BackgroundTrans cF2C14E vPageTitle", "GATHER")
+MainGui.SetFont("s12 w700 cF2C14E", "Segoe UI")
+MainGui.Add("Text", "x166 y4 w430 h22 +BackgroundTrans cF2C14E vPageTitle", "GATHER")
+MainGui.SetFont("s8 w700 c8793A8", "Segoe UI")
+MainGui.Add("Text", "x600 y8 w180 h14 +Right +BackgroundTrans c8793A8 vHeaderContext", "FIELD ROTATION / 3 PRESETS")
+MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x150 y30 w650 h1 0x7 vPageHeaderDivider")
 MainGui.Add("Text", "x150 y31 w650 h348 Background1D2330 vContentCanvas")
-MainGui.Add("Text", "x640 y8 w140 h14 +Right +BackgroundTrans c8793A8 vHeaderContext", "LIVE CONFIGURATION")
 MainGui.Add("Text", "x8 y58 w2 h21 BackgroundF2C14E vNavActiveBar")
 TabCtrl.UseTab("Gather")
 ; check for update
@@ -3652,7 +3658,9 @@ nm_AddNavTab(tabName) {
 	TabCtrl.UseTab(0)
 	index := NavControls.Length + 1
 	navY := 58 + (index - 1) * 25
+	MainGui.SetFont("s9 w600 cC4CBD8", "Segoe UI")
 	nav := MainGui.Add("Text", "x10 y" navY " w130 h21 +0x100 +0x200 +Center Background252C39 cC4CBD8 vNavItem" index, tabName)
+	MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 	nav.OnEvent("Click", nm_NavButton.Bind(index))
 	NavControls.Push(nav)
 	return nav
