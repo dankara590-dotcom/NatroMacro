@@ -940,6 +940,11 @@ if (PlanterMode = 2 && MaxAllowedPlanters = 0) {
 	MaxAllowedPlanters := 3
 	IniWrite MaxAllowedPlanters, "settings\nm_config.ini", "Planters", "MaxAllowedPlanters"
 }
+; Harvest interval must stay within the edit control's supported 1-99 range.
+if (!IsNumber(HarvestInterval) || HarvestInterval < 1 || HarvestInterval > 99) {
+	HarvestInterval := 2
+	IniWrite HarvestInterval, "settings\nm_config.ini", "Planters", "HarvestInterval"
+}
 
 nm_ReadIni(path)
 {
@@ -7299,18 +7304,15 @@ nm_NectarMinPercent(GuiCtrl, *){
 		IniWrite NPreset, "settings\nm_config.ini", "Planters", "NPreset"
 	}
 }
-ba_harvestInterval(*){
+ba_harvestInterval(*) {
 	global HarvestInterval
-	HarvestInterval := MainGui["HarvestInterval"].Value
-	if HarvestInterval is number
-	{
-		if HarvestInterval>0
-		{
-			HarvestInterval:=HarvestInterval
-			ba_saveConfig_()
-		} else {
-			MainGui["HarvestInterval"].Value := HarvestInterval
-		}
+	value := MainGui["HarvestInterval"].Value
+	; Keep the last valid interval while the user temporarily clears the edit to retype it.
+	if (value = "")
+		return
+	if (IsNumber(value) && value >= 1 && value <= 99) {
+		HarvestInterval := Integer(value)
+		ba_saveConfig_()
 	} else {
 		MainGui["HarvestInterval"].Value := HarvestInterval
 	}
