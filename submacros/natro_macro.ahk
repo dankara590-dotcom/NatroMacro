@@ -7219,21 +7219,17 @@ nm_NectarPriority(GuiCtrl?, *){
 	}
 	l := arr.Length
 
-	switch N%index%priority, 0
-	{
-		case arr[1]:
-		i := 1
-		case arr[2]:
-		i := 2
-		case arr[3]:
-		i := 3
-		case arr[4]:
-		i := 4
-		case arr[5]:
-		i := 5
-		default:
-		i := l
+	; Find the current value only among available options. Saved duplicate or
+	; outdated values are normalized safely instead of indexing past arr.Length.
+	i := 0
+	for k, v in arr {
+		if (v = N%index%priority) {
+			i := k
+			break
+		}
 	}
+	if (!i)
+		i := l
 
 	MainGui["N" index "priority"].Text := N%index%priority := arr[IsSet(GuiCtrl) ? ((GuiCtrl.Name = "NP" index "Right") ? Mod(i, l) + 1 : Mod(l + i - 2, l) + 1) : i]
 
