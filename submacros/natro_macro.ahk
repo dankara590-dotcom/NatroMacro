@@ -2106,19 +2106,18 @@ VBReasons := {
 	timeout: "Timeout",
 	killed: "Killed"
 }
-; Use the normal arrow over static labels instead of leaving the custom text cursor active.
+; Keep the macro's custom cursor behavior, but use an arrow over HUD text labels.
 nm_WM_SETCURSOR(wParam, lParam, msg, hwnd) {
-	global MainGui
-	if !IsSet(MainGui) || !hwnd
-		return
-	if (DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr") != MainGui.Hwnd)
-		return
-	className := Buffer(128, 0)
-	if (DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64) && StrGet(className) = "Static") {
-		static hArrow := DllCall("LoadCursor", "Ptr", 0, "Ptr", 32512, "Ptr")
-		DllCall("SetCursor", "Ptr", hArrow)
-		return 1
+	global MainGui, CUSTOM_CURSOR
+	if (IsSet(MainGui) && hwnd && DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr") = MainGui.Hwnd) {
+		className := Buffer(128, 0)
+		if (DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64) && StrGet(className) = "Static") {
+			static hArrow := DllCall("LoadCursor", "Ptr", 0, "Ptr", 32512, "Ptr")
+			DllCall("SetCursor", "Ptr", hArrow)
+			return 1
+		}
 	}
+	return IsSet(CUSTOM_CURSOR) ? CUSTOM_CURSOR : 0
 }
 
 ForceStart := 0
