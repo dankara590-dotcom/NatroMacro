@@ -3757,7 +3757,7 @@ nm_PlayUIClick() {
 
 nm_CreateUIClickWave() {
 	sampleRate := 22050
-	sampleCount := 660
+	sampleCount := 882 ; 40 ms, soft short tick
 	wave := Buffer(44 + sampleCount * 2, 0)
 	NumPut("UInt", 0x46464952, wave, 0)       ; RIFF
 	NumPut("UInt", 36 + sampleCount * 2, wave, 4)
@@ -3776,10 +3776,10 @@ nm_CreateUIClickWave() {
 	phase := 0
 	Loop sampleCount {
 		t := (A_Index - 1) / sampleRate
-		envelope := Exp(-t * 115)
-		frequency := 1180 - (360 * t / duration)
+		envelope := Exp(-t * 85)
+		frequency := 930 - (300 * t / duration)
 		phase += 6.28318530718 * frequency / sampleRate
-		sample := Round(Sin(phase) * envelope * 2700)
+		sample := Round(Sin(phase) * envelope * 2200)
 		NumPut("Int16", sample, wave, 42 + (A_Index * 2))
 	}
 	return wave
@@ -4035,7 +4035,7 @@ nm_TabGatherUnLock(){
 		MainGui["CopyGather3"].Enabled := 1
 		nm_SetSaveFieldIcon(3, true)
 	}
- }
+}
 nm_TabCollectLock(){
 	global
 	;collect
