@@ -2647,7 +2647,7 @@ for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend"
 
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
-(TabCtrl := MainGui.Add("Tab", "x0 y-1 w800 h380 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
+(TabCtrl := MainGui.Add("Tab2", "x0 y-1 w800 h380 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
 ; The native tab strip stays underneath the custom sidebar/header overlay; its page engine remains visible and functional.
 TabCtrl.UseTab(0)
 MainGui.Add("Text", "x0 y0 w150 h379 Background202735 vSidebarBg")
@@ -3852,12 +3852,10 @@ nm_NavButton(index, GuiCtrl, *) {
 	global TabCtrl, MainGui
 	if (TabCtrl.Value = index)
 		return
-	; Let the native tab control manage page visibility and child painting.
-	; Freezing every child with WM_SETREDRAW can leave stale text visible over
-	; the newly selected page on some Windows builds.
-	; Choose() raises the Tab control's Change event, which already calls nm_TabChanged().
-	; Calling it manually as well duplicates the header/selection update and indicator timer.
+	; Tab2 handles page redraws more reliably than the legacy Tab control.
+	; GuiCtrl.Choose() does not raise Change, so refresh the custom HUD navigation explicitly.
 	TabCtrl.Choose(index)
+	nm_TabChanged()
 	; Repaint immediately, then once more after the native tab control has
 	; completed its visibility/layout notifications for the newly selected page.
 	DllCall("RedrawWindow", "Ptr", MainGui.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
