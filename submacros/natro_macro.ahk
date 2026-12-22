@@ -3626,6 +3626,20 @@ nm_TabChanged(*) {
 	global MainGui, TabCtrl, TabArr, NavControls
 	index := TabCtrl.Value
 	try MainGui["PageTitle"].Text := StrUpper(TabArr[index])
+	; Keep the header useful: show the purpose of the selected workspace, not a static label.
+	pageContext := Map(
+		"Gather", "FIELD ROTATION  /  3 PRESETS",
+		"Collect/Kill", "COLLECTION  /  COMBAT",
+		"Boost", "BOOST CONFIGURATION",
+		"Quests", "QUEST AUTOMATION",
+		"Planters", "PLANTER MANAGEMENT",
+		"Status", "LIVE MACRO STATUS",
+		"Settings", "APPLICATION PREFERENCES",
+		"Misc", "EXTRA CONTROLS",
+		"Credits", "PROJECT CONTRIBUTORS",
+		"Advanced", "ADVANCED CONFIGURATION"
+	)
+	try MainGui["HeaderContext"].Text := pageContext.Get(TabArr[index], "CONFIGURATION")
 	try MainGui["NavActiveBar"].Move(8, 58 + (index - 1) * 25, 2, 21)
 	for i, nav in NavControls {
 		if (i = index)
