@@ -2642,7 +2642,7 @@ MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x12 y50 w126 h1 0x7 vSidebarDivider")
 MainGuiLayoutDone := false
 NavControls := []
-NavHoveredIndex := 0, NavTrackHwnd := 0
+NavHoveredIndex := 0, NavTrackHwnd := 0, FooterHoveredAction := ""
 for index, tabName in TabArr
 	nm_AddNavTab(tabName)
 ; Persistent page header lives outside the tab pages; the legacy content starts below it.
@@ -3708,13 +3708,33 @@ nm_SetNavHover(index, hovered) {
 	}
 }
 
+nm_FooterActionFromHwnd(hwnd) {
+	global MainGui
+	for action in ["StartButton", "PauseButton", "StopButton"]
+		if (hwnd = MainGui[action].Hwnd)
+			return action
+	return ""
+}
+
+nm_SetFooterActionHover(action, hovered) {
+	global MainGui
+	static baseColors := Map("StartButton", "287A55", "PauseButton", "30394A", "StopButton", "873F49")
+	static hoverColors := Map("StartButton", "329765", "PauseButton", "3B485E", "StopButton", "A04B57")
+	if (action != "")
+		MainGui[action].Opt("Background" (hovered ? hoverColors[action] : baseColors[action]))
+}
+
 nm_WM_MOUSEMOVE(wParam, lParam, msg, hwnd) {
-	global NavHoveredIndex, NavTrackHwnd
+	global NavHoveredIndex, NavTrackHwnd, FooterHoveredAction
 	index := nm_NavIndexFromHwnd(hwnd)
-	if (!index) {
+	action := nm_FooterActionFromHwnd(hwnd)
+	if (!index && !action) {
 		if (NavHoveredIndex)
 			nm_SetNavHover(NavHoveredIndex, false)
+		if (FooterHoveredAction != "")
+			nm_SetFooterActionHover(FooterHoveredAction, false)
 		NavHoveredIndex := 0
+		FooterHoveredAction := ""
 		NavTrackHwnd := 0
 		return
 	}
@@ -3731,14 +3751,23 @@ nm_WM_MOUSEMOVE(wParam, lParam, msg, hwnd) {
 		if (NavHoveredIndex)
 			nm_SetNavHover(NavHoveredIndex, false)
 		NavHoveredIndex := index
-		nm_SetNavHover(index, true)
+		if (index)
+			nm_SetNavHover(index, true)
+	}
+	if (action != FooterHoveredAction) {
+		if (FooterHoveredAction != "")
+			nm_SetFooterActionHover(FooterHoveredAction, false)
+		FooterHoveredAction := action
+		if (action != "")
+			nm_SetFooterActionHover(action, true)
 	}
 }
 
 nm_WM_MOUSELEAVE(wParam, lParam, msg, hwnd) {
-	global NavHoveredIndex, NavTrackHwnd
+	global NavHoveredIndex, NavTrackHwnd, FooterHoveredAction
 	MouseGetPos(,,, &underHwnd, 2)
 	index := nm_NavIndexFromHwnd(underHwnd)
+	action := nm_FooterActionFromHwnd(underHwnd)
 	if (index) {
 		if (index != NavHoveredIndex) {
 			if (NavHoveredIndex)
@@ -3750,6 +3779,13 @@ nm_WM_MOUSELEAVE(wParam, lParam, msg, hwnd) {
 		if (NavHoveredIndex)
 			nm_SetNavHover(NavHoveredIndex, false)
 		NavHoveredIndex := 0
+	}
+	if (action != FooterHoveredAction) {
+		if (FooterHoveredAction != "")
+			nm_SetFooterActionHover(FooterHoveredAction, false)
+		FooterHoveredAction := action
+		if (action != "")
+			nm_SetFooterActionHover(action, true)
 	}
 	if (hwnd = NavTrackHwnd)
 		NavTrackHwnd := 0
