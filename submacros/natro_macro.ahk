@@ -2106,8 +2106,20 @@ VBReasons := {
 	timeout: "Timeout",
 	killed: "Killed"
 }
-CUSTOM_CURSOR := 1
-nm_WM_SETCURSOR(*) => CUSTOM_CURSOR
+; Use the normal arrow over static labels instead of leaving the custom text cursor active.
+nm_WM_SETCURSOR(wParam, lParam, msg, hwnd) {
+	global MainGui
+	if !IsSet(MainGui) || !hwnd
+		return
+	if (DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr") != MainGui.Hwnd)
+		return
+	className := Buffer(128, 0)
+	if (DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64) && StrGet(className) = "Static") {
+		static hArrow := DllCall("LoadCursor", "Ptr", 0, "Ptr", 32512, "Ptr")
+		DllCall("SetCursor", "Ptr", hArrow)
+		return 1
+	}
+}
 
 ForceStart := 0
 RemoteStart := 0
@@ -2609,7 +2621,7 @@ for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend"
 #include "*i %A_ScriptDir%\..\settings\personal.ahk"
 
 ; add tabs
-TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc","Credits"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
+TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
 (TabCtrl := MainGui.Add("Tab", "x0 y-1 w800 h380 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
 ; The native tab strip stays underneath the custom sidebar/header overlay; its page engine remains visible and functional.
 TabCtrl.UseTab(0)
@@ -2675,7 +2687,7 @@ MainGui.Add("Text", "x5 y53 w492 h2 0x7")
 MainGui.Add("Text", "xp y115 wp h1 0x7")
 MainGui.Add("Text", "xp yp+60 wp h1 0x7")
 MainGui.Add("Text", "xp yp+60 wp h1 0x7")
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x4 y61 w10 +BackgroundTrans", "1:")
 MainGui.Add("Text", "xp yp+60 wp +BackgroundTrans", "2:")
 MainGui.Add("Text", "xp yp+60 wp +BackgroundTrans", "3:")
@@ -2812,28 +2824,7 @@ MainGui.Add("Text", "xp yp+60 wp h16 0x201 +Center")
 (GuiCtrl := MainGui.Add("UpDown", "Range1-10 Disabled vFieldSprinklerDist3", FieldSprinklerDist3)).Section := "Gather", GuiCtrl.OnEvent("Change", nm_saveConfig)
 SetLoadingProgress(26)
 
-; CREDITS TAB
-; ------------------------
-TabCtrl.UseTab("Credits")
-; Two balanced cards group contributor information.
-nm_AddUIPanel(5, 24, 240, 210, "53647E")
-nm_AddUIPanel(250, 24, 245, 210, "596A86")
-MainGui.Add("Picture", "+BackgroundTrans vContributorsDevImage x5 y24 AltSubmit")
-MainGui.Add("Picture", "+BackgroundTrans vContributorsImage x253 y24 AltSubmit")
-
-MainGui.SetFont("w700")
-MainGui.Add("Text", "x15 y28 w225 +wrap +backgroundtrans cWhite", "Development")
-MainGui.Add("Text", "x261 y28 w225 +wrap +backgroundtrans cWhite", "Supporters")
-
-MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
-MainGui.Add("Text", "x18 y43 w225 +wrap +backgroundtrans cWhite", "Special Thanks to the developers and testers!`nClick the names to view their Discord profiles!")
-MainGui.Add("Text", "x264 y43 w180 +wrap +backgroundtrans cWhite", "Thank you for your donations and contributions to this project!")
-
-MainGui.Add("Button", "x440 y46 w18 h18 vContributorsLeft Disabled", "<").OnEvent("Click", nm_ContributorsPageButton)
-MainGui.Add("Button", "x464 y46 w18 h18 vContributorsRight Disabled", ">").OnEvent("Click", nm_ContributorsPageButton)
-
-try AsyncHttpRequest("GET", "https://raw.githubusercontent.com/NatroTeam/.github/main/data/contributors.txt", nm_ContributorsHandler
-, Map("accept", "application/vnd.github.v3.raw", "X-GitHub-Api-Version", "2022-11-28"))
+; Credits workspace removed.
 SetLoadingProgress(27)
 
 ; MISC TAB
@@ -2842,7 +2833,7 @@ TabCtrl.UseTab("Misc")
 ; Tool groups share a consistent card surface.
 for panel in [[5,24,160,144],[5,168,160,62],[170,24,160,62],[170,106,160,62],[170,168,160,62],[335,24,160,84],[335,108,160,60],[335,168,160,62]]
 	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "596A86")
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y27 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Hive Tools")
 MainGui.Add("Text", "x14 y171 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Other Tools")
 MainGui.Add("Text", "x179 y27 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Calculators")
@@ -2882,7 +2873,7 @@ TabCtrl.UseTab("Status")
 nm_AddUIPanel(5, 23, 240, 210, "F2C14E")
 nm_AddUIPanel(250, 23, 245, 160, "53647E")
 nm_AddUIPanel(250, 185, 245, 48, "596A86")
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y26 w65 h12 +BackgroundTrans cCFD6E4 s8 w700", "Status Log")
 MainGui.Add("Text", "x259 y26 w227 h12 +BackgroundTrans cCFD6E4 s8 w700", "Stats")
 MainGui.Add("Text", "x259 y188 w227 h12 +BackgroundTrans cCFD6E4 s8 w700", "Discord Integration")
@@ -2891,7 +2882,7 @@ MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("CheckBox", "x85 y23 Disabled vStatusLogReverse Checked" StatusLogReverse, "Reverse Order").OnEvent("Click", nm_StatusLogReverseCheck)
 MainGui.Add("Text", "x10 y37 w230 r15 +BackgroundTrans -Wrap vstatuslog")
 
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x255 y40", "Total")
 MainGui.Add("Text", "x375 y40", "Session")
 
@@ -2909,7 +2900,7 @@ TabCtrl.UseTab("Settings")
 ; Settings are grouped as individual work areas.
 for panel in [[5,25,160,65],[5,95,160,65],[5,165,160,70],[170,25,160,35],[170,65,160,170],[335,25,160,165],[335,190,160,45]]
 	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "596A86")
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y28 w50 h12 +BackgroundTrans cCFD6E4 s8 w700", "Gui")
 MainGui.Add("Text", "x14 y98 w50 h12 +BackgroundTrans cCFD6E4 s8 w700", "Hive")
 MainGui.Add("Text", "x14 y168 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Reset")
@@ -2933,7 +2924,7 @@ SetLoadingProgress(29)
 
 ;hive settings
 MainGui.Add("Text", "x10 y110 w60 +BackgroundTrans", "Hive Slot:")
-MainGui.SetFont("s6")
+MainGui.SetFont("s8 c9AA7B8 Norm", "Segoe UI")
 MainGui.Add("Text", "x61 y112 w60 +BackgroundTrans", "(6-5-4-3-2-1)")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x110 y109 w34 h16 0x201 +Center")
@@ -2973,9 +2964,9 @@ MainGui.Add("Text", "x287 yp+1 +BackgroundTrans", "hours")
 MainGui.Add("Text", "x196 yp+18 +BackgroundTrans", "starting at")
 MainGui.Add("Edit", "x250 yp w18 h15 Number Limit2 vReconnectHour Disabled", IsInteger(ReconnectHour) ? SubStr("0" ReconnectHour, -2) : "").OnEvent("Change", nm_setReconnectHour)
 MainGui.Add("Edit", "x275 yp w18 h15 Number Limit2 vReconnectMin Disabled", IsInteger(ReconnectMin) ? SubStr("0" ReconnectMin, -2) : "").OnEvent("Change", nm_setReconnectMin)
-MainGui.SetFont("w1000 s11")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x269 yp-2 +BackgroundTrans", ":")
-MainGui.SetFont("s6 w700")
+MainGui.SetFont("s8 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x295 yp+5 +BackgroundTrans", "UTC")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Button", "x315 yp-2 w10 h15 vReconnectTimeHelp Disabled", "?").OnEvent("Click", nm_ReconnectTimeHelp)
@@ -2989,7 +2980,7 @@ nm_UpdateDetectedApplication()
 
 ;character settings
 MainGui.Add("Text", "x345 y40 w110 +BackgroundTrans", "Movement Speed:")
-MainGui.SetFont("s6")
+MainGui.SetFont("s8 c9AA7B8 Norm", "Segoe UI")
 MainGui.Add("Text", "x345 y55 w80 +right +BackgroundTrans", "(WITHOUT HASTE)")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Edit", "x438 y43 w43 r1 limit5 vMoveSpeedNum Disabled", MoveSpeedNum).OnEvent("Change", nm_moveSpeed)
@@ -3035,7 +3026,7 @@ nm_AddUIPanel(149, 104, 341, 126, "596A86", "KillBossesPanel", true)
 MainGui.Add("Button", "x4 y21 w246 h18 vCollectSubTab Disabled", "Collect").OnEvent("Click", nm_CollectKillButton)
 MainGui.Add("Button", "x250 y21 w246 h18 vKillSubTab", "Kill").OnEvent("Click", nm_CollectKillButton)
 ;collect
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y45 w107 h12 +BackgroundTrans cCFD6E4 s8 w700 vCollectGroupBox", "Collect")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 (GuiCtrl := MainGui.Add("CheckBox", "x10 y57 vClockCheck Disabled Checked" ClockCheck, "Clock (tickets)")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3059,7 +3050,7 @@ MainGui.Add("Text", "x14 yp+15 vAntPassPointText +BackgroundTrans", "\__")
 MainGui.Add("CheckBox", "x+4 yp+5 vAntPassBuyCheck Disabled Checked" AntPassBuyCheck, "Use Tickets").OnEvent("Click", nm_AntPassBuyCheck)
 (GuiCtrl := MainGui.Add("CheckBox", "x10 yp+17 vHoneystormCheck Disabled Checked" HoneystormCheck, "Honeystorm")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 ;memory match
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y171 w107 h12 +BackgroundTrans cCFD6E4 s8 w700 vMemoryMatchGroupBox", "Memory Match")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 (GuiCtrl := MainGui.Add("CheckBox", "x10 yp+15 w58 vNormalMemoryMatchCheck Disabled Checked" NormalMemoryMatchCheck, "Normal")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3068,7 +3059,7 @@ MainGui.Add("CheckBox", "xp yp+18 wp vNightMemoryMatchCheck Disabled Checked" Ni
 (GuiCtrl := MainGui.Add("CheckBox", "xp yp+18 wp vExtremeMemoryMatchCheck Disabled Checked" ExtremeMemoryMatchCheck, "Extreme")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 MainGui.Add("Button", "x43 yp+16 w49 h16 vMemoryMatchOptions Disabled", "Options").OnEvent("Click", nm_MemoryMatchOptions)
 ;dispensers
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x144 y45 w147 h12 +BackgroundTrans cCFD6E4 s8 w700 vDispensersGroupBox", "Dispensers")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 (GuiCtrl := MainGui.Add("CheckBox", "x140 y57 vHoneyDisCheck Disabled Checked" HoneyDisCheck, "Honey")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3081,7 +3072,7 @@ MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 (GuiCtrl := MainGui.Add("CheckBox", "xp yp+18 vRoboPassCheck Disabled Checked" RoboPassCheck, "Robo Pass")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 ;beesmas
 beesmasActive := 0
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x144 y152 w342 h12 +BackgroundTrans cCFD6E4 s8 w700 vBeesmasGroupBox", "Beesmas (Inactive)")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["warninggui"])
@@ -3106,7 +3097,7 @@ else
 	try AsyncHttpRequest("GET", "https://raw.githubusercontent.com/NatroTeam/.github/main/data/beesmas.txt", nm_BeesmasHandler
 , Map("accept", "application/vnd.github.v3.raw", "X-GitHub-Api-Version", "2022-11-28"))
 ;Blender
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x314 y45 w172 h12 +BackgroundTrans cCFD6E4 s8 w700 vBlenderGroupBox", "Blender")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 loop 3 {
@@ -3122,7 +3113,7 @@ MainGui.Add("Text", "x431 y125 w41 h16 +Center +0x200 vBlenderAmountNum Hidden")
 MainGui.Add("UpDown", "vBlenderAmount Range1-999 Hidden", 1)
 MainGui.Add("Text", "x435 y106 vBlenderAmountText Hidden", "Amount")
 MainGui.Add("Text", "x435 y50 h13 vBlenderRepeatText Hidden", "Repeat")
-MainGui.SetFont("w700 underline")
+MainGui.SetFont("s9 w700 cF2C14E Norm", "Segoe UI")
 MainGui.Add("Text", "x332 y58 w80 vblendertitle1 Hidden", "Add Item")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x307 y74 w103 h1 vblenderline1 Hidden 0x7")
@@ -3141,7 +3132,7 @@ MainGui.Add("Button", "x318 y125 w80 h16 +Center vBlenderAddSlot Hidden").OnEven
 
 ;KILL
 ;bugrun
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x19 y45 w116 h12 +BackgroundTrans cCFD6E4 s8 w700 Hidden vBugRunGroupBox", "Bug Run")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("CheckBox", "x76 y43 vBugRunCheck Disabled Hidden", "Select All").OnEvent("Click", nm_BugRunCheck)
@@ -3170,7 +3161,7 @@ MainGui.Add("Text", "x40 y100 w1 h124 0x7 Hidden vTextLineBugRun2")
 (GuiCtrl := MainGui.Add("CheckBox", "xp yp+18 vBugrunWerewolfCheck Disabled Hidden Checked" BugrunWerewolfCheck, "Werewolf")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 
 ;stingers
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x158 y45 w323 h12 +BackgroundTrans cCFD6E4 s8 w700 Hidden vStingersGroupBox", "Stingers")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("CheckBox", "x217 y43 vStingerCheck Disabled Hidden Checked" StingerCheck, "Kill Vicious Bee").OnEvent("Click", nm_saveStingers)
@@ -3199,7 +3190,7 @@ lowBees(fieldName, ctrl, info) {
 }
 
 ;bosses
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x158 y107 w323 h12 +BackgroundTrans cCFD6E4 s8 w700 Hidden vBossesGroupBox", "Bosses")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Button", "x209 y104 w12 h14 vBossConfigHelp Disabled Hidden", "?").OnEvent("Click", nm_BossConfigHelp)
@@ -3240,10 +3231,10 @@ MainGui.Add("Text", "x325 y186 vSnailHPText Hidden", "HP:")
 MainGui.Add("Text", "xp yp+21 vChickHPText Hidden", "HP:")
 MainGui.Add("Edit", "x343 y184 w60 h18 Number Limit8 vSnailHealthEdit Disabled Hidden", Round(30000000*ValidateNumber(&InputSnailHealth)/100)).OnEvent("Change", nm_setSnailHealth)
 MainGui.Add("Edit", "xp yp+21 w60 h18 Number Limit8 vChickHealthEdit Disabled Hidden", Round(CommandoChickHealth[ValidateInt(&ChickLevel, 7)]*ValidateNumber(&InputChickHealth)/100)).OnEvent("Change", nm_setChickHealth)
-MainGui.SetFont("s7")
+MainGui.SetFont("s8 c9AA7B8 Norm", "Segoe UI")
 MainGui.Add("Text", "x405 y188 w40 vSnailHealthText Hidden c" Format("0x{1:02x}{2:02x}{3:02x}", Round(Min(3*(100-InputSnailHealth), 150)), Round(Min(3*InputSnailHealth, 150)), 0), InputSnailHealth "%")
 MainGui.Add("Text", "xp yp+21 w40 vChickHealthText Hidden c" Format("0x{1:02x}{2:02x}{3:02x}", Round(Min(3*(100-InputChickHealth), 150)), Round(Min(3*InputChickHealth, 150)), 0), InputChickHealth "%")
-MainGui.SetFont("s9")
+MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x448 y186 w22 vSnailTimeText +Center Hidden", (SnailTime = "Kill") ? SnailTime : SnailTime "m")
 MainGui.Add("UpDown", "xp+22 yp-1 w10 h16 -16 Range1-4 vSnailTimeUpDown Disabled Hidden", (SnailTime = "Kill") ? 4 : SnailTime//5).OnEvent("Change", nm_SnailTime)
 MainGui.Add("Text", "x448 y207 w22 vChickTimeText +Center Hidden", (ChickTime = "Kill") ? ChickTime : ChickTime "m")
@@ -3260,7 +3251,7 @@ nm_AddUIPanel(300, 25, 192, 105, "596A86")
 nm_AddUIPanel(300, 130, 192, 105, "596A86")
 
 ;boosters
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x19 y28 w267 h12 +BackgroundTrans cCFD6E4 s8 w700", "Field Boost")
 MainGui.Add("Text", "x19 y100 w267 h12 +BackgroundTrans cCFD6E4 s8 w700", "Hotbar Slots")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
@@ -3284,7 +3275,7 @@ MainGui.Add("UpDown", "xp+14 yp-1 h16 -16 Range0-12 vFieldBoosterMinsUpDown Disa
 MainGui.Add("Text", "xp+20 yp+1 w100 left +BackgroundTrans", "Mins")
 MainGui.Add("CheckBox", "x109 y67 +center vBoostChaserCheck Disabled Checked" BoostChaserCheck, "Gather in`nBoosted Field").OnEvent("Click", nm_BoostChaserCheck)
 MainGui.Add("Button", "x200 y65 w90 h30 vBoostedFieldSelectButton Disabled", "Select Boosted Gather Fields").OnEvent("Click", nm_BoostedFieldSelectButton)
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 
 ;shrine
 MainGui.Add("Text", "x309 y28 w174 h12 +BackgroundTrans cCFD6E4 s8 w700", "Wind Shrine")
@@ -3301,7 +3292,7 @@ MainGui.Add("Text", "x426 y108 w41 h16 +Center +0x200 vShrineAmountNum Hidden")
 MainGui.Add("UpDown", "vShrineAmount Range1-999 Hidden", 1)
 MainGui.Add("Text", "x430 y89 vShrineAmountText Hidden", "Amount")
 MainGui.Add("Text", "x430 y33 vShrineRepeatText Hidden", "Repeat")
-MainGui.SetFont("w700 underline")
+MainGui.SetFont("s9 w700 cF2C14E Norm", "Segoe UI")
 MainGui.Add("Text", "x327 y41 w80 vshrinetitle1 Hidden", "Add Item")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x302 y57 w103 h1 vShrineline1 Hidden 0x7")
@@ -3332,11 +3323,11 @@ Loop 6
 }
 nm_HotbarWhile()
 MainGui.Add("Button", "x200 y34 w90 h30 vAutoFieldBoostButton Disabled", (AutoFieldBoostActive ? "Auto Field Boost`n[ON]" : "Auto Field Boost`n[OFF]")).OnEvent("Click", nm_autoFieldBoostGui)
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 
 ;stickers
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x309 y133 w174 h12 +BackgroundTrans cCFD6E4 s8 w700", "Stickers")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("CheckBox", "x305 yp+16 vStickerStackCheck Disabled Checked" StickerStackCheck, "Sticker Stack").OnEvent("Click", nm_StickerStackCheck)
@@ -3368,7 +3359,7 @@ TabCtrl.UseTab("Quests")
 ; Six quest areas and the shared settings area use matching cards.
 for panel in [[5,23,150,108],[5,131,150,38],[5,170,150,68],[160,23,165,108],[160,131,165,108],[330,23,165,108],[330,131,165,108]]
 	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "596A86")
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y23 w60 h12 +BackgroundTrans cCFD6E4 s8 w700", "Polar Bear")
 MainGui.Add("Text", "x14 y131 w60 h12 +BackgroundTrans cCFD6E4 s8 w700", "Honey Bee")
 MainGui.Add("Text", "x14 y170 w60 h12 +BackgroundTrans cCFD6E4 s8 w700", "Settings")
@@ -3414,7 +3405,7 @@ MainGui.Add("CheckBox", "x410 y131 vRileyQuestCheck Disabled Checked" RileyQuest
 MainGui.Add("CheckBox", "x340 y145 vRileyQuestGatherInterruptCheck Disabled Checked" RileyQuestGatherInterruptCheck, "Allow Gather Interrupt").OnEvent("Click", nm_RileyQuestCheck)
 MainGui.Add("Text", "x333 y159 w158 h78 vRileyQuestProgress", StrReplace(RileyQuestProgress, "|", "`n"))
 
-MainGui.SetFont("w700")
+MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 
 ;PLANTERS TAB
@@ -3509,7 +3500,7 @@ MainGui.Add("UpDown", "vMaxAllowedPlanters Range0-3 Disabled" hidden, MaxAllowed
 MainGui.Add("Text", "x255 y28 w1 h204 0x7 vTextLine6" hidden)
 MainGui.Add("Text", "x255 y58 w240 h1 0x7 vTextLine7" hidden)
 
-MainGui.SetFont("s7")
+MainGui.SetFont("s8 c9AA7B8 Norm", "Segoe UI")
 MainGui.Add("Text", "x250 y61 w100 h20 +Center +BackgroundTrans vTextZone1" hidden, "-- starting zone --")
 MainGui.Add("Text", "x250 y142 w100 h20 +Center +BackgroundTrans vTextZone2" hidden, "-- 5 bee zone --")
 MainGui.Add("Text", "x250 y195 w100 h20 +Center +BackgroundTrans vTextZone3" hidden, "-- 10 bee zone --")
@@ -3687,7 +3678,6 @@ nm_TabChanged(*) {
 		"Status", "LIVE MACRO STATUS",
 		"Settings", "APPLICATION PREFERENCES",
 		"Misc", "EXTRA CONTROLS",
-		"Credits", "PROJECT CONTRIBUTORS",
 		"Advanced", "ADVANCED CONFIGURATION"
 	)
 	try MainGui["HeaderContext"].Text := pageContext.Get(TabArr[index], "CONFIGURATION")
@@ -9921,213 +9911,6 @@ blc_mutations(*) {
 	return (MGUIPID := exec.processID)
 }
 
-; CREDITS TAB
-; ------------------------
-nm_ContributorsHandler(req)
-{
-	if (req.readyState != 4)
-		return
-
-	nm_ContributorsImage(1, (req.status = 200) ? StrSplit(req.responseText || "Error while loading,red`ncontributors!,red`n`nMake sure you have,red`na working internet,red`nconnection and then,red`nreload the macro.,red", "`n", " `t")
-		: ["Error while loading,red", "contributors!,red", "", "Make sure you have,red", "a working internet,red", "connection and then,red", "reload the macro.,red"])
-}
-nm_ContributorsImage(page:=1, contributors:=""){
-	static hBM1, hBM2, hBM3, hBM4, hBM5, hBM6, hBM7, hBM8, hBM9, hBM10
-		, hBM11, hBM12, hBM13, hBM14, hBM15, hBM16, hBM17, hBM18, hBM19, hBM20 ; 20 pages max
-		, colorArr := Map("blue", [0xff83c6e2, 0xff2779d8, 0xff83c6e2]
-			, "gold", [0xfff0ca8f, 0xffd48d22, 0xfff0ca8f]
-			, "red", [0xffA82428, 0xffA82428, 0xffA82428]
-			, "interrobang", [0xff9992FE, 0xff5246FD, 0xff9992FE])
-	local pBM1, pBM2, pBM3, pBM4, pBM5, pBM6, pBM7, pBM8, pBM9, pBM10
-	, pBM11, pBM12, pBM13, pBM14, pBM15, pBM16, pBM17, pBM18, pBM19, pBM20 ; 20 pages max
-
-	if !IsSet(hBM1)
-	{
-		; display name, color (ARGB), discord ID or web link
-		devs := [
-			["bastianauryn",0xffa202c0,"779430642043191307"]
-			, ["zez_",0xff7df9ff,"253742141124116481"]
-			, ["ScriptingNoob",0xfffa01c5,"245481556355973121"]
-			, ["zaappiix",0xffa2a4a3,"747945550888042537"]
-			, ["xspx",0xfffc6600,"240431161191432193"]
-			, ["SuperDadof6 ❤",0xff8780ff,"278608676296589313"]
-			, ["baguetto",0xff3d85c6,"323507959957028874"]
-			, ["raychal71",0xffb7c9e2,"259441167068954624"]
-			, ["axetar",0xffec8fd0,"487989990937198602"]
-			, ["mis.c",0xffa174fe,"https://github.com/misc-et"]
-			, ["ninju",0xffe6a157,"727937385274540046"]
-			, ["Dully176",0xff138718,"522940239904243712"]
-			, ["nooby", 0xff915dd5,"https://n-by.me"]
-		]
-
-		testers := [
-			["thatcasualkiwi",0xffff00ff,"334634052361650177"]
-			, ["ziz_jake",0xffa45ee9,"227604929806729217"]
-			, ["nick9",0xffdfdfdf,"700353887512690759"]
-			, ["heatsky",0xff3f8d4d,"725444258835726407"]
-			, ["valibreaz",0xff7aa22c,"244504077579452417"]
-			, ["randomuserhere",0xff2bc016,"744072472890179665"]
-			, ["chaxe",0xff794044,"529089693749608468"]
-			, ["_phucduc_",0xffffde48,"710486399744475136"]
-			, ["anniespony",0xff0096ff,"217700684835979265"]
-			, ["idote",0xfff47fff,"350433227380621322"]
-			, ["mahirishere",0xffa3bded,"724740667158429747"]
-			, ["Pinwheel",0xfff49fbc,"849962858774003712"]
-			, ["symbol_101", 0xffa42d2d,"1210002709894266911"]
-			, ["data ^-^", 0xfffcb1ff,"https://www.roblox.com/users/841425386/profile"]
-			, ["Trystar001", 0xff15199e,""]
-		]
-
-		pBM := Gdip_CreateBitmap(244,212)
-		G := Gdip_GraphicsFromImage(pBM)
-		Gdip_SetSmoothingMode(G, 2)
-		Gdip_SetInterpolationMode(G, 7)
-
-		pBrush := Gdip_BrushCreateSolid(0xff202020)
-		Gdip_FillRoundedRectangle(G, pBrush, 0, 0, 242, 210, 5)
-		Gdip_DeleteBrush(pBrush)
-
-		x := 5, y := 50
-		pos := Gdip_TextToGraphics(G, "Developers", "s12 x" x + 1 " y" y " Bold cff000000", "Tahoma", , , 1)
-		pBrush := Gdip_CreateLinearGrBrushFromRect(x + 1, y, SubStr(pos, InStr(pos, "|", , , 2)+1, InStr(pos, "|", , , 3)-InStr(pos, "|", , , 2)-1)+2, 14, 0x00000000, 0x00000000, 2)
-		Gdip_SetLinearGrBrushPresetBlend(pBrush, [0.0, 0.5, 1], [0xfff0ca8f, 0xffd48d22, 0xfff0ca8f])
-		Gdip_FillRoundedRectangle(G, pBrush, x + 1, y, SubStr(pos, InStr(pos, "|", , , 2)+1, InStr(pos, "|", , , 3)-InStr(pos, "|", , , 2)-1), 14, 4)
-		Gdip_DeleteBrush(pBrush)
-		Gdip_TextToGraphics(G, "Developers", "s12 x" x + 2 " y" y " r4 Bold cff000000", "Tahoma")
-
-		y += 16
-		for v in devs
-		{
-			pos := Gdip_TextToGraphics(G, v[1], "s11", "Tahoma", , , 1)
-			if (x + (w := Number(SubStr(pos, InStr(pos, "|", , , 2)+1, InStr(pos, "|", , , 3)-InStr(pos, "|", , , 2)-1))) > 239)
-				x := 5, y += 13
-			pBrush := Gdip_CreateLinearGrBrushFromRect(0, y + 1, 242, 12, 0xff000000 + (Min(Round(Gdip_RFromARGB(v[2])*1.2), 255) << 16) + (Min(Round(Gdip_GFromARGB(v[2])*1.2), 255) << 8) + Min(Round(Gdip_BFromARGB(v[2])*1,2), 255)
-				, 0xff000000 + (Min(Round(Gdip_RFromARGB(v[2])*0.9), 255) << 16) + (Min(Round(Gdip_GFromARGB(v[2])*0.9), 255) << 8) + Min(Round(Gdip_BFromARGB(v[2])*0.9), 255)), pPen := Gdip_CreatePenFromBrush(pBrush,1)
-			Gdip_DrawOrientedString(G, v[1], "Tahoma", 11, 0, x, y, 130, 10, 0, pBrush, pPen)
-			Gdip_DeletePen(pPen), Gdip_DeleteBrush(pBrush)
-			v.Push([x, y, x + w, y + 12])
-			x += w + 4
-		}
-
-		x := 5, y += 19
-		pos := Gdip_TextToGraphics(G, "Testers", "s12 x" x + 1 " y" y " Bold cff000000", "Tahoma", , , 1)
-		pBrush := Gdip_CreateLinearGrBrushFromRect(x + 1, y, SubStr(pos, InStr(pos, "|", , , 2)+1, InStr(pos, "|", , , 3)-InStr(pos, "|", , , 2)-1), 14, 0x00000000, 0x00000000, 2)
-		Gdip_SetLinearGrBrushPresetBlend(pBrush, [0.0, 0.5, 1], [0xfff0ca8f, 0xffd48d22, 0xfff0ca8f])
-		Gdip_FillRoundedRectangle(G, pBrush, x + 1, y, SubStr(pos, InStr(pos, "|", , , 2)+1, InStr(pos, "|", , , 3)-InStr(pos, "|", , , 2)-1)+1, 14, 4)
-		Gdip_DeleteBrush(pBrush)
-		Gdip_TextToGraphics(G, "Testers", "s12 x" x + 2 " y" y " r4 Bold cff000000", "Tahoma")
-
-		y += 16
-		for v in testers
-		{
-			pos := Gdip_TextToGraphics(G, v[1], "s11", "Tahoma", , , 1)
-			if (x + (w := Number(SubStr(pos, InStr(pos, "|", , , 2)+1, InStr(pos, "|", , , 3)-InStr(pos, "|", , , 2)-1))) > 239)
-				x := 5, y += 13
-			pBrush := Gdip_CreateLinearGrBrushFromRect(0, y + 1, 242, 12, 0xff000000 + (Min(Round(Gdip_RFromARGB(v[2])*1.2), 255) << 16) + (Min(Round(Gdip_GFromARGB(v[2])*1.2), 255) << 8) + Min(Round(Gdip_BFromARGB(v[2])*1.2), 255)
-				, 0xff000000 + (Min(Round(Gdip_RFromARGB(v[2])*0.9), 255) << 16) + (Min(Round(Gdip_GFromARGB(v[2])*0.9), 255) << 8) + Min(Round(Gdip_BFromARGB(v[2])*0.9), 255)), pPen := Gdip_CreatePenFromBrush(pBrush,1)
-			Gdip_DrawOrientedString(G, v[1], "Tahoma", 11, 0, x, y, 130, 10, 0, pBrush, pPen)
-			Gdip_DeletePen(pPen), Gdip_DeleteBrush(pBrush)
-			v.Push([x, y, x + w, y + 12])
-			x += w + 4
-		}
-
-		Gdip_DeleteGraphics(G)
-
-		hBM := Gdip_CreateHBITMAPFromBitmap(pBM)
-		Gdip_DisposeImage(pBM)
-		MainGui["ContributorsDevImage"].Value := "HBITMAP:*" hBM
-		MainGui["ContributorsDevImage"].OnEvent("Click", nm_ContributorsDiscordLink)
-		nm_ContributorsDiscordLink(GuiCtrl, *){
-			static users := (users := devs.Clone(), users.Push(testers*), users)
-			MouseGetPos &mouse_x, &mouse_y
-			try WinGetClientPos &ctrl_x, &ctrl_y, , , "ahk_id " GuiCtrl.Hwnd
-			x := mouse_x - ctrl_x, y := mouse_y - ctrl_y
-			for v in users
-			{
-				if ((x >= v[4][1]) && (x <= v[4][3]) && (y >= v[4][2]) && (y <= v[4][4]))
-				{
-					if v[3] {
-						if InStr(v[3], "http")
-							Run(v[3])
-						else
-							nm_RunDiscord("users/" v[3])
-					}
-					break
-				}
-			}
-		}
-		DllCall("DeleteObject", "ptr", hBM)
-
-		i := 0
-		for k,v in contributors
-		{
-			if (Mod(k, 24) = 1)
-			{
-				if (k > 1)
-				{
-					Gdip_DeleteGraphics(G)
-					hBM%i% := Gdip_CreateHBITMAPFromBitmap(pBM%i%)
-					Gdip_DisposeImage(pBM%i%)
-				}
-
-				i++
-				pBM%i% := Gdip_CreateBitmap(244,212)
-				G := Gdip_GraphicsFromImage(pBM%i%)
-				Gdip_SetSmoothingMode(G, 2)
-				Gdip_SetInterpolationMode(G, 7)
-
-				pBrush := Gdip_BrushCreateSolid(0xff202020)
-				Gdip_FillRoundedRectangle(G, pBrush, 0, 0, 242, 210, 5)
-				Gdip_DeleteBrush(pBrush)
-			}
-
-			name := Trim(SubStr(v, 1, (pos := InStr(v, ",", , -1))-1)), color := Trim(SubStr(v, pos+1))
-			x := (Mod(k-1, 24) > 11) ? 124 : 4, y := 48+Mod(k-1, 12)*13
-			pos := Gdip_TextToGraphics(G, name, "s11 x" x " y0 cff000000", "Tahoma", , , 1)
-			pBrush := Gdip_CreateLinearGrBrushFromRect(x, y+1, SubStr(pos, InStr(pos, "|", , , 2)+1, InStr(pos, "|", , , 3)-InStr(pos, "|", , , 2)-1), 12, 0x00000000, 0x00000000, 2)
-			Gdip_SetLinearGrBrushPresetBlend(pBrush, [0.0, 0.5, 1], colorArr[colorArr.Has(color) ? color : "gold"].Clone())
-			pPen := Gdip_CreatePenFromBrush(pBrush,1)
-			Gdip_DrawOrientedString(G, name, "Tahoma", 11, 0, x, y, 130, 10, 0, pBrush, pPen)
-			Gdip_DeletePen(pPen), Gdip_DeleteBrush(pBrush)
-		}
-		Gdip_DeleteGraphics(G)
-		hBM%i% := Gdip_CreateHBITMAPFromBitmap(pBM%i%)
-		Gdip_DisposeImage(pBM%i%)
-
-		MainGui["ContributorsImage"].Value := "HBITMAP:*" hBM1
-	}
-	else
-	{
-		;GDI_SetImageX() by SKAN
-		hdcSrc  := DllCall("CreateCompatibleDC", "UInt",0)
-		hdcDst  := DllCall("GetDC", "UInt",MainGui["ContributorsImage"].Hwnd)
-		bm := Buffer(24, 0) ; BITMAP Structure
-		DllCall("GetObject", "UInt",hBM%page%, "UInt",24, "UPtr",bm.Ptr)
-		w := NumGet(bm, 4, "Int"), h := NumGet(bm, 8, "Int")
-		hbmOld  := DllCall("SelectObject", "UInt",hdcSrc, "UInt",hBM%page%)
-		hbmNew  := DllCall("CreateBitmap", "Int",w-6, "Int",h-50, "UInt",NumGet(bm, 16, "UShort")
-						, "UInt",NumGet(bm, 18,"UShort"), "Int",0)
-		hbmOld2 := DllCall("SelectObject", "UInt",hdcDst, "UInt",hbmNew)
-		DllCall("BitBlt", "UInt",hdcDst, "Int",3, "Int",48, "Int",w-6, "Int",h-50
-						, "UInt",hdcSrc, "Int",3, "Int",48, "UInt",0x00CC0020)
-		DllCall("SelectObject", "UInt",hdcSrc, "UInt",hbmOld)
-		DllCall("DeleteDC", "UInt",hdcSrc), DllCall("ReleaseDC", "UInt",MainGui["ContributorsImage"].Hwnd, "UInt",hdcDst)
-		DllCall("SendMessage", "UInt",MainGui["ContributorsImage"].Hwnd, "UInt",0x0B, "UInt",0, "UInt",0)        ; WM_SETREDRAW OFF
-		oBM := DllCall("SendMessage", "UInt",MainGui["ContributorsImage"].Hwnd, "UInt",0x172, "UInt",0, "UInt",hBM%page%) ; STM_SETIMAGE
-		DllCall("SendMessage", "UInt",MainGui["ContributorsImage"].Hwnd, "UInt",0x0B, "UInt",1, "UInt",0)        ; WM_SETREDRAW ON
-		DllCall("DeleteObject", "UInt",oBM)
-	}
-
-	i := page + 1
-
-	MainGui["ContributorsLeft"].Enabled := (page != 1)
-	MainGui["ContributorsRight"].Enabled := IsSet(hBM%i%)
-}
-nm_ContributorsPageButton(GuiCtrl, *){
-	static p := 1
-	nm_ContributorsImage(p += (GuiCtrl.Name = "ContributorsLeft") ? -1 : 1)
-}
-
 ; ADV. TAB
 ; ------------------------
 nm_showAdvancedSettings(*){
@@ -10161,7 +9944,7 @@ nm_AdvancedGUI(init:=0){
 	nm_AddUIPanel(255, 24, 240, 38, "53647E")
 	nm_AddUIPanel(255, 62, 240, 168, "596A86")
 	MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
-	MainGui.SetFont("w700")
+	MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
 	MainGui.Add("Text", "x14 y27 w222 h12 +BackgroundTrans cCFD6E4 s8 w700", "Fallback Private Servers")
 	MainGui.Add("Text", "x14 y117 w74 h12 +BackgroundTrans cCFD6E4 s8 w700", "Danger Zone")
 	MainGui.Add("Text", "x264 y27 w222 h12 +BackgroundTrans cCFD6E4 s8 w700", "Debugging")
