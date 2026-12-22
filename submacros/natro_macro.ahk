@@ -2611,6 +2611,7 @@ MainGui.Add("Text", "x0 y0 w130 h239 Background202735 vSidebarBg")
 MainGui.Add("Text", "x12 y8 w106 h18 +BackgroundTrans cF2C14E vSidebarTitle", "NATRO  /  MACRO")
 MainGui.Add("Text", "x12 y28 w106 h14 +BackgroundTrans c8793A8", "CONTROL PANEL")
 MainGui.Add("Text", "x10 y43 w110 h1 0x7 vSidebarDivider")
+MainGuiLayoutDone := false
 NavControls := []
 for index, tabName in TabArr
 	nm_AddNavTab(tabName)
@@ -3630,7 +3631,7 @@ nm_NavButton(index, GuiCtrl, *) {
 }
 
 nm_LayoutMainGui(){
-	global MainGui, TabCtrl
+	global MainGui, TabCtrl, MainGuiLayoutDone
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
 		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd)
 			continue
@@ -3641,6 +3642,7 @@ nm_LayoutMainGui(){
 				ControlMove(x + 130, y, w, h, hwnd, "ahk_id " MainGui.Hwnd)
 		}
 	}
+	MainGuiLayoutDone := true
 }
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -10044,8 +10046,11 @@ nm_showAdvancedSettings(*){
 		i := 1, t1 := t2
 }
 nm_AdvancedGUI(init:=0){
+	global MainGuiLayoutDone
 	global
-	local hBM, GuiCtrl
+	local hBM, GuiCtrl, existingControls := Map()
+	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd)
+		existingControls[hwnd] := true
 	TabCtrl.UseTab("Advanced")
 	MainGui.SetFont("s8 cDefault Norm", "Tahoma")
 	MainGui.SetFont("w700")
@@ -10085,6 +10090,18 @@ nm_AdvancedGUI(init:=0){
 	MainGui.Add("CheckBox", "x413 y174 vTestMsgBox", "MsgBox")
 	MainGui.Add("Button", "x325 y197 w100 h24", "Start Test").OnEvent("Click", nm_testButton)
 	MainGui.Add("Button", "x15 y164 w220 h22 vMainLoopPriorityButton", "Main Loop Priority List").OnEvent("Click", nm_priorityListGui)
+	; Advanced can be created after startup; move only its newly-created controls into the wide content pane.
+	if (MainGuiLayoutDone) {
+		for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
+			if existingControls.Has(hwnd)
+				continue
+			try {
+				ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
+				if (y >= 0 && y < 239 && x >= 0 && x < 520)
+					ControlMove(x + 130, y, w, h, hwnd, "ahk_id " MainGui.Hwnd)
+			}
+		}
+	}
 	if (init = 1)
 	{
 		TabCtrl.Choose("Advanced")
