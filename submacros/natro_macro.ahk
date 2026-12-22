@@ -2569,14 +2569,19 @@ MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 ; Dedicated footer rail separates navigation/content from live status and macro actions.
 MainGui.Add("Text", "x0 y379 w800 h1 0x7")
 MainGui.Add("Text", "x0 y380 w800 h80 Background202735")
-MainGui.SetFont("w700")
+; Footer readouts use separate inset surfaces instead of raised control borders.
+MainGui.Add("Text", "x100 y382 w230 h22 Background30394A")
+MainGui.Add("Text", "x410 y382 w370 h22 Background252C39")
+MainGui.Add("Text", "x100 y382 w2 h22 BackgroundF2C14E")
+MainGui.Add("Text", "x410 y382 w2 h22 Background596A86")
+MainGui.SetFont("s8 w700 c9AA7B8", "Segoe UI")
 MainGui.Add("Text", "x8 y384 w48 -Wrap +BackgroundTrans c9AA7B8", "FIELD")
 MainGui.Add("Text", "x360 y384 w48 +BackgroundTrans c9AA7B8", "STATUS")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Button", "x59 y382 w18 h18 vcurrentFieldUp Disabled", "‹").OnEvent("Click", nm_currentFieldUp)
 MainGui.Add("Button", "x79 y382 w18 h18 vcurrentFieldDown Disabled", "›").OnEvent("Click", nm_currentFieldDown)
-MainGui.Add("Text", "x101 y382 w220 h22 +center +BackgroundTrans vCurrentField", CurrentField:=FieldName%CurrentFieldNum%)
-MainGui.Add("Text", "x410 y382 w370 h22 +BackgroundTrans vstate", "Startup: UI")
+MainGui.Add("Text", "x107 y382 w216 h22 +center +BackgroundTrans vCurrentField", CurrentField:=FieldName%CurrentFieldNum%)
+MainGui.Add("Text", "x418 y382 w362 h22 +BackgroundTrans vstate", "Startup: UI")
 MainGui.Add("Text", "x390 y382 w1 h24 Background46536A")
 
 ; version label and links
