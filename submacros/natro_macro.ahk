@@ -4944,7 +4944,6 @@ nm_FieldSelect2(GuiCtrl?, *){
 		CurrentFieldNum:=1
 		IniWrite CurrentFieldNum, "settings\nm_config.ini", "Gather", "CurrentFieldNum"
 		MainGui["CurrentField"].Text := FieldName1
-	nm_UpdateFooterFieldIndex()
 		CurrentField:=FieldName1
 		MainGui["FieldPattern2"].Enabled := 0
 		MainGui["FieldPatternSize2UpDown"].Enabled := 0
@@ -4975,6 +4974,7 @@ nm_FieldSelect2(GuiCtrl?, *){
 		nm_FieldDefaults(2)
 		IniWrite FieldName2, "settings\nm_config.ini", "Gather", "FieldName2"
 	}
+	nm_UpdateFooterFieldIndex()
 	nm_WebhookEasterEgg()
 }
 nm_FieldSelect3(GuiCtrl?, *){
@@ -5007,7 +5007,6 @@ nm_FieldSelect3(GuiCtrl?, *){
 		CurrentFieldNum:=1
 		IniWrite CurrentFieldNum, "settings\nm_config.ini", "Gather", "CurrentFieldNum"
 		MainGui["CurrentField"].Text := FieldName1
-	nm_UpdateFooterFieldIndex()
 		CurrentField:=FieldName1
 		MainGui["FieldPattern3"].Enabled := 0
 		MainGui["FieldPatternSize3UpDown"].Enabled := 0
@@ -5034,6 +5033,7 @@ nm_FieldSelect3(GuiCtrl?, *){
 		nm_FieldDefaults(3)
 		IniWrite FieldName3, "settings\nm_config.ini", "Gather", "FieldName3"
 	}
+	nm_UpdateFooterFieldIndex()
 	nm_WebhookEasterEgg()
 }
 nm_FieldDefaults(num){
