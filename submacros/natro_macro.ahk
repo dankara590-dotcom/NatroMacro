@@ -929,6 +929,18 @@ nm_importConfig()
 }
 nm_importConfig()
 
+; Normalize mutually exclusive and mode-dependent Planters settings before creating controls.
+; Full Grown takes precedence if an older or manually edited config has both harvest modes enabled.
+if (HarvestFullGrown && AutomaticHarvestInterval) {
+	AutomaticHarvestInterval := 0
+	IniWrite AutomaticHarvestInterval, "settings\nm_config.ini", "Planters", "AutomaticHarvestInterval"
+}
+; Planters+ cannot run with a zero-planter limit; match the slider handler's normal fallback.
+if (PlanterMode = 2 && MaxAllowedPlanters = 0) {
+	MaxAllowedPlanters := 3
+	IniWrite MaxAllowedPlanters, "settings\nm_config.ini", "Planters", "MaxAllowedPlanters"
+}
+
 nm_ReadIni(path)
 {
 	global
