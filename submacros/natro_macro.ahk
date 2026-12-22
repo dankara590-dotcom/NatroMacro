@@ -3495,6 +3495,7 @@ MainGui.Add("Text", "x80 y178 w32 h20 cRed vAutoText +BackgroundTrans" (((Plante
 MainGui.Add("Text", "x80 y178 w32 h20 cRed vFullText +BackgroundTrans" (((PlanterMode = 2) && HarvestFullGrown) ? "" : " Hidden"), "[Full]")
 GuiCtrl := MainGui.Add("Edit", "x80 y174 w32 h20 limit2 Number vHarvestInterval Disabled" (((PlanterMode = 2) && !HarvestFullGrown && !AutomaticHarvestInterval) ? "" : " Hidden"), ValidateNumber(&HarvestInterval, 2))
 GuiCtrl.OnEvent("Change", ba_harvestInterval)
+GuiCtrl.OnEvent("LoseFocus", ba_harvestIntervalLostFocus)
 MainGui.Add("Text", "x115 y178 w70 h20 +BackgroundTrans vTextHours" hidden, "Hours")
 MainGui.Add("Text", "x10 y209 w137 h1 0x7 vTextLine3" hidden)
 MainGui.Add("Button", "x261 y24 w96 h18 -Wrap vTimersButton Disabled" hidden, " Show Timers (" TimersHotkey ")").OnEvent("Click", ba_showPlanterTimers)
@@ -7316,6 +7317,12 @@ ba_harvestInterval(*) {
 	} else {
 		MainGui["HarvestInterval"].Value := HarvestInterval
 	}
+}
+ba_harvestIntervalLostFocus(GuiCtrl, *) {
+	global HarvestInterval
+	; An empty edit is allowed while typing, but never left blank after editing ends.
+	if (GuiCtrl.Value = "")
+		GuiCtrl.Value := HarvestInterval
 }
 ba_HarvestFullGrownSwitch_(*){
 	global HarvestFullGrown
