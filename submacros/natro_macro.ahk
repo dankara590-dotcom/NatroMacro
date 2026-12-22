@@ -2647,8 +2647,8 @@ for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend"
 
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
-(TabCtrl := MainGui.Add("Tab2", "x0 y-1 w800 h380 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
-; The native tab strip stays underneath the custom sidebar/header overlay; its page engine remains visible and functional.
+(TabCtrl := MainGui.Add("Tab", "x0 y-1 w800 h380 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
+; Keep the legacy Tab control here: Tab2 can hide its page controls when Win32 window APIs (used by this GUI transparency setup) are applied.
 TabCtrl.UseTab(0)
 MainGui.Add("Text", "x0 y0 w150 h379 Background202735 vSidebarBg")
 MainGui.SetFont("s9 w600 cF2C14E", "Bahnschrift")
@@ -3852,8 +3852,8 @@ nm_NavButton(index, GuiCtrl, *) {
 	global TabCtrl, MainGui
 	if (TabCtrl.Value = index)
 		return
-	; Tab2 handles page redraws more reliably than the legacy Tab control.
-	; GuiCtrl.Choose() does not raise Change, so refresh the custom HUD navigation explicitly.
+	; Keep page switching on the legacy Tab control to avoid Tab2 disappearing-child issues.
+	; GuiCtrl.Choose() changes the selected page; refresh the custom HUD navigation explicitly.
 	TabCtrl.Choose(index)
 	nm_TabChanged()
 	; Repaint immediately, then once more after the native tab control has
