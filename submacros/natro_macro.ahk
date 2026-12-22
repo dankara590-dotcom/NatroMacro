@@ -2645,9 +2645,11 @@ for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend"
 	%v%:=0
 #include "*i %A_ScriptDir%\..\settings\personal.ahk"
 
+; Keep the content surface behind Tab3: Tab3 page controls live in its own child dialog.
+MainGui.Add("Text", "x150 y31 w650 h348 Background1D2330 vContentCanvas")
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
-(TabCtrl := MainGui.Add("Tab", "x0 y-1 w800 h380 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
+(TabCtrl := MainGui.Add("Tab3", "x0 y-1 w800 h380 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
 ; Keep the legacy Tab control here: Tab2 can hide its page controls when Win32 window APIs (used by this GUI transparency setup) are applied.
 TabCtrl.UseTab(0)
 MainGui.Add("Text", "x0 y0 w150 h379 Background202735 vSidebarBg")
@@ -2670,7 +2672,6 @@ MainGui.SetFont("s8 w600 c8793A8", "Bahnschrift")
 MainGui.Add("Text", "x600 y8 w180 h14 +Right +BackgroundTrans c8793A8 vHeaderContext", "FIELD ROTATION / 3 PRESETS")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Bahnschrift")
 MainGui.Add("Text", "x150 y30 w650 h1 0x7 vPageHeaderDivider")
-MainGui.Add("Text", "x150 y31 w650 h348 Background1D2330 vContentCanvas")
 MainGui.Add("Text", "x7 y58 w3 h23 BackgroundF2C14E vNavActiveBar")
 TabCtrl.UseTab("Gather")
 ; check for update
@@ -3852,20 +3853,13 @@ nm_NavButton(index, GuiCtrl, *) {
 	global TabCtrl, MainGui
 	if (TabCtrl.Value = index)
 		return
-	; Keep page switching on the legacy Tab control to avoid Tab2 disappearing-child issues.
-	; GuiCtrl.Choose() changes the selected page; refresh the custom HUD navigation explicitly.
+	; Tab3 owns its page visibility and redraw cycle. Do not force a full-window
+	; RedrawWindow here; that can interfere with the layered MainGui window.
 	TabCtrl.Choose(index)
 	nm_TabChanged()
-	; Repaint immediately, then once more after the native tab control has
-	; completed its visibility/layout notifications for the newly selected page.
-	DllCall("RedrawWindow", "Ptr", MainGui.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
-	SetTimer(nm_RedrawMainGui, -40)
-}
-
-nm_RedrawMainGui(*) {
-	global MainGui
-	if IsSet(MainGui) && WinExist("ahk_id " MainGui.Hwnd)
-		DllCall("RedrawWindow", "Ptr", MainGui.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
+	; Final visibility guard: a page change must never leave the main window hidden.
+	if !DllCall("IsWindowVisible", "Ptr", MainGui.Hwnd)
+		MainGui.Show()
 }
 
 nm_AdvanceNavIndicator(*) {
@@ -3948,24 +3942,29 @@ nm_AddUIPanel(x, y, w, h, accent := "596A86", panelName := "", hidden := false) 
 }
 
 nm_LayoutMainGui(){
-	global MainGui, TabCtrl, MainGuiLayoutDone, NavControls
+	global MainGui, TabCtrl, MainGuiLayoutDone
 	oldControlDelay := A_ControlDelay
 	SetControlDelay(-1)
-	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
-		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["SidebarBg"].Hwnd || hwnd = MainGui["SidebarTitle"].Hwnd || hwnd = MainGui["SidebarSubtitle"].Hwnd || hwnd = MainGui["SidebarDivider"].Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd || hwnd = MainGui["ContentCanvas"].Hwnd || hwnd = MainGui["HeaderContext"].Hwnd || hwnd = MainGui["NavActiveBar"].Hwnd)
-			continue
-		isNavControl := false
-		for nav in NavControls {
-			if (hwnd = nav.Icon.Hwnd || hwnd = nav.Label.Hwnd) {
-				isNavControl := true
-				break
-			}
-		}
-		if isNavControl
+
+	; Tab3 hosts page controls inside an invisible child dialog. Move only those
+	; controls, using that dialog as the coordinate space; the sidebar/header/footer
+	; remain normal MainGui children and are never touched by the page layout.
+	pageDialog := DllCall("GetParent", "Ptr", MainGui["FieldName1"].Hwnd, "Ptr")
+	if (!pageDialog || pageDialog = MainGui.Hwnd) {
+		SetControlDelay(oldControlDelay)
+		throw Error("Unable to locate the Tab3 page container.")
+	}
+
+	dialogX := 0, dialogY := 0, dialogW := 0, dialogH := 0
+	try ControlGetPos(&dialogX, &dialogY, &dialogW, &dialogH, pageDialog, "ahk_id " MainGui.Hwnd)
+
+	for hwnd in WinGetControlsHwnd("ahk_id " pageDialog) {
+		; Ignore nested implementation controls (for example ComboBox edit children).
+		if (DllCall("GetParent", "Ptr", hwnd, "Ptr") != pageDialog)
 			continue
 		try {
-			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
-			; Shift legacy page controls into the content canvas without distorting combo-box drop-downs.
+			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " pageDialog)
+			; Reflow legacy page controls into the 650x348 content area.
 			if (y >= 0 && y < 239 && x >= 0 && x < 520) {
 				className := Buffer(128, 0)
 				DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64)
@@ -3976,7 +3975,9 @@ nm_LayoutMainGui(){
 					|| hwnd = MainGui["PlantersCyclePanelBg"].Hwnd
 					|| hwnd = MainGui["PlantersCyclePanelAccent"].Hwnd)
 				targetHeight := isPlantersPanel ? Round(h * 1.45) : (controlClass = "ComboBox") ? h : Round(h * 1.35)
-				ControlMove(Round(150 + x * 1.22), Round(y * 1.45), Round(w * 1.22), targetHeight, hwnd, "ahk_id " MainGui.Hwnd)
+				targetX := Round(150 + x * 1.22) - dialogX
+				targetY := Round(y * 1.45) - dialogY
+				ControlMove(targetX, targetY, Round(w * 1.22), targetHeight, hwnd, "ahk_id " pageDialog)
 			}
 		}
 	}
