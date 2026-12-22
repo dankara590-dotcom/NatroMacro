@@ -359,7 +359,7 @@ nm_importConfig()
 	global
 	local config := Map() ; store default values, these are loaded initially
 
-	config["Settings"] := Map("GuiTheme", "MacLion3"
+	config["Settings"] := Map("GuiTheme", "VS7"
 		, "AlwaysOnTop", 0
 		, "MoveSpeedNum", 28
 		, "MoveMethod", "Cannon"
@@ -2106,15 +2106,18 @@ VBReasons := {
 	timeout: "Timeout",
 	killed: "Killed"
 }
-; Keep the macro's custom cursor behavior, but use an arrow over HUD text labels.
+; Keep the macro's custom cursor modes outside the HUD, but avoid the white I-beam over HUD text.
 nm_WM_SETCURSOR(wParam, lParam, msg, hwnd) {
 	global MainGui, CUSTOM_CURSOR
 	if (IsSet(MainGui) && hwnd && DllCall("GetAncestor", "Ptr", hwnd, "UInt", 2, "Ptr") = MainGui.Hwnd) {
 		className := Buffer(128, 0)
-		if (DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64) && StrGet(className) = "Static") {
-			static hArrow := DllCall("LoadCursor", "Ptr", 0, "Ptr", 32512, "Ptr")
-			DllCall("SetCursor", "Ptr", hArrow)
-			return 1
+		if (DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64)) {
+			controlClass := StrGet(className)
+			if (controlClass = "Static" || controlClass = "Edit" || controlClass = "ComboBox") {
+				static hArrow := DllCall("LoadCursor", "Ptr", 0, "Ptr", 32512, "Ptr")
+				DllCall("SetCursor", "Ptr", hArrow)
+				return 1
+			}
 		}
 	}
 	return IsSet(CUSTOM_CURSOR) ? CUSTOM_CURSOR : 0
@@ -2214,6 +2217,12 @@ A_TrayMenu.Default := "Start Macro"
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; GUI SKINNING
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+; Keep the classic Windows caption controls (including the standard X close button).
+; Existing installations using the Mac-style skin are migrated to the Windows-style VS7 skin.
+if (GuiTheme = "MacLion3") {
+	GuiTheme := "VS7"
+	IniWrite GuiTheme, "settings\nm_config.ini", "Settings", "GuiTheme"
+}
 ;https://www.autohotkey.com/boards/viewtopic.php?f=6&t=5841&hilit=gui+skin
 DllCall(DllCall("GetProcAddress"
 		, "Ptr",DllCall("LoadLibrary", "Str",A_WorkingDir "\nm_image_assets\Styles\USkin.dll")
@@ -2644,7 +2653,7 @@ MainGui.Add("Text", "x600 y8 w180 h14 +Right +BackgroundTrans c8793A8 vHeaderCon
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x150 y30 w650 h1 0x7 vPageHeaderDivider")
 MainGui.Add("Text", "x150 y31 w650 h348 Background1D2330 vContentCanvas")
-MainGui.Add("Text", "x8 y58 w2 h21 BackgroundF2C14E vNavActiveBar")
+MainGui.Add("Text", "x7 y58 w3 h23 BackgroundF2C14E vNavActiveBar")
 TabCtrl.UseTab("Gather")
 ; check for update
 try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
@@ -3654,9 +3663,9 @@ nm_AddNavTab(tabName) {
 	global MainGui, NavControls, TabCtrl
 	TabCtrl.UseTab(0)
 	index := NavControls.Length + 1
-	navY := 58 + (index - 1) * 25
+	navY := 58 + (index - 1) * 27
 	MainGui.SetFont("s9 w600 cC4CBD8", "Segoe UI")
-	nav := MainGui.Add("Text", "x14 y" navY " w126 h21 +0x100 +0x200 +Left Background252C39 cC4CBD8 vNavItem" index, tabName)
+	nav := MainGui.Add("Text", "x12 y" navY " w130 h23 +0x100 +0x200 +Left Background252C39 cC4CBD8 vNavItem" index, tabName)
 	MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 	nav.OnEvent("Click", nm_NavButton.Bind(index))
 	NavControls.Push(nav)
@@ -3680,7 +3689,7 @@ nm_TabChanged(*) {
 		"Advanced", "ADVANCED CONFIGURATION"
 	)
 	try MainGui["HeaderContext"].Text := pageContext.Get(TabArr[index], "CONFIGURATION")
-	try MainGui["NavActiveBar"].Move(8, 58 + (index - 1) * 25, 2, 21)
+	try MainGui["NavActiveBar"].Move(7, 58 + (index - 1) * 27, 3, 23)
 	for i, nav in NavControls {
 		if (i = index)
 			nav.Opt("Background34415A cF2C14E")
