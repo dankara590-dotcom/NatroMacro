@@ -23041,7 +23041,7 @@ ApplyNatroDarkTheme() {
 		for attr, value in Map(20, 1, 33, 2, 34, 0x292F3D, 35, 0x171B26, 36, 0xE8EDF5) {
 			buf := Buffer(4, 0)
 			NumPut("UInt", value, buf)
-			DllCall("dwmapi\\DwmSetWindowAttribute", "Ptr", MainGui.Hwnd, "UInt", attr, "Ptr", buf, "UInt", 4)
+			DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", MainGui.Hwnd, "UInt", attr, "Ptr", buf, "UInt", 4)
 		}
 	} catch {
 		; Older Windows versions may not support every DWM attribute.
@@ -23049,7 +23049,7 @@ ApplyNatroDarkTheme() {
 	try {
 		; Use Windows' dark control theme for tabs, buttons, lists, edits and checkboxes.
 		for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
-			DllCall("uxtheme\\SetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
+			DllCall("uxtheme\SetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
 			; Flatten standard push buttons so they fit the cleaner interface.
 			className := Buffer(128, 0)
 			DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64)
