@@ -3855,8 +3855,9 @@ nm_NavButton(index, GuiCtrl, *) {
 	; Let the native tab control manage page visibility and child painting.
 	; Freezing every child with WM_SETREDRAW can leave stale text visible over
 	; the newly selected page on some Windows builds.
+	; Choose() raises the Tab control's Change event, which already calls nm_TabChanged().
+	; Calling it manually as well duplicates the header/selection update and indicator timer.
 	TabCtrl.Choose(index)
-	nm_TabChanged()
 	; Repaint immediately, then once more after the native tab control has
 	; completed its visibility/layout notifications for the newly selected page.
 	DllCall("RedrawWindow", "Ptr", MainGui.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
