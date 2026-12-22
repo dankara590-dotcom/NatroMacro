@@ -359,8 +359,7 @@ nm_importConfig()
 	global
 	local config := Map() ; store default values, these are loaded initially
 
-	config["Settings"] := Map("GuiTheme", "VS7"
-		, "AlwaysOnTop", 0
+	config["Settings"] := Map("AlwaysOnTop", 0)
 		, "MoveSpeedNum", 28
 		, "MoveMethod", "Cannon"
 		, "SprinklerType", "Supreme"
@@ -2218,16 +2217,8 @@ A_TrayMenu.Default := "Start Macro"
 ; GUI SKINNING
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; Keep the classic Windows caption controls (including the standard X close button).
-; Existing installations using the Mac-style skin are migrated to the Windows-style VS7 skin.
-if (GuiTheme = "MacLion3") {
-	GuiTheme := "VS7"
-	IniWrite GuiTheme, "settings\nm_config.ini", "Settings", "GuiTheme"
-}
-;https://www.autohotkey.com/boards/viewtopic.php?f=6&t=5841&hilit=gui+skin
-DllCall(DllCall("GetProcAddress"
-		, "Ptr",DllCall("LoadLibrary", "Str",A_WorkingDir "\nm_image_assets\Styles\USkin.dll")
-		, "AStr","USkinInit", "Ptr")
-	, "Int",0, "Int",0, "AStr",A_WorkingDir "\nm_image_assets\styles\" GuiTheme ".msstyles")
+; Use the native Windows non-client frame. DWM below applies the dark caption while
+; preserving the current Windows version's own close button and caption metrics.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; DEFAULT ROBLOX TYPE/PATH DETECTION
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -2909,7 +2900,7 @@ TabCtrl.UseTab("Settings")
 for panel in [[5,25,160,65],[5,95,160,65],[5,165,160,70],[170,25,160,35],[170,65,160,170],[335,25,160,165],[335,190,160,45]]
 	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "596A86")
 MainGui.SetFont("s10 w700 cE8EDF5 Norm", "Segoe UI")
-MainGui.Add("Text", "x14 y28 w50 h12 +BackgroundTrans cCFD6E4 s8 w700", "Gui")
+MainGui.Add("Text", "x14 y28 w70 h12 +BackgroundTrans cCFD6E4 s8 w700", "Window")
 MainGui.Add("Text", "x14 y98 w50 h12 +BackgroundTrans cCFD6E4 s8 w700", "Hive")
 MainGui.Add("Text", "x14 y168 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Reset")
 MainGui.Add("Text", "x179 y28 w50 h12 +BackgroundTrans cCFD6E4 s8 w700", "Input")
@@ -2918,16 +2909,11 @@ MainGui.Add("Text", "x344 y28 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Chara
 MainGui.Add("Text", "x344 y193 w142 h12 +BackgroundTrans cCFD6E4 s8 w700", "Updates")
 MainGui.SetFont("s10 cE8EDF5 Norm", "Segoe UI")
 
-;gui settings
-MainGui.Add("CheckBox", "x10 y73 Disabled vAlwaysOnTop Checked" AlwaysOnTop, "Always On Top").OnEvent("Click", nm_AlwaysOnTop)
-MainGui.Add("Text", "x10 y40 w70 +BackgroundTrans", "GUI Theme:")
-StylesList := []
-Loop Files A_WorkingDir "\nm_image_assets\Styles\*.msstyles"
-	StylesList.Push(StrReplace(A_LoopFileName, ".msstyles"))
-(GuiCtrl := MainGui.Add("DropDownList", "x75 y34 w72 h100 vGuiTheme Disabled", StylesList)).Text := GuiTheme, GuiCtrl.OnEvent("Change", nm_guiThemeSelect)
-MainGui.Add("Text", "x10 y57 w100 +BackgroundTrans", "GUI Transparency:")
-MainGui.Add("Text", "x104 y57 w20 +Center +BackgroundTrans vGuiTransparency", GuiTransparency)
-MainGui.Add("UpDown", "xp+22 yp-1 h16 -16 Range0-14 vGuiTransparencyUpDown Disabled", GuiTransparency//5).OnEvent("Change", nm_guiTransparencySet)
+;window settings
+MainGui.Add("Text", "x10 y49 w70 +BackgroundTrans", "Opacity:")
+MainGui.Add("Text", "x82 y49 w28 +Center +BackgroundTrans vGuiTransparency", GuiTransparency)
+MainGui.Add("UpDown", "xp+30 yp-1 h16 -16 Range0-14 vGuiTransparencyUpDown Disabled", GuiTransparency//5).OnEvent("Change", nm_guiTransparencySet)
+MainGui.Add("CheckBox", "x10 y70 Disabled vAlwaysOnTop Checked" AlwaysOnTop, "Always On Top").OnEvent("Click", nm_AlwaysOnTop)
 SetLoadingProgress(29)
 
 ;hive settings
@@ -4443,7 +4429,6 @@ nm_TabStatusUnLock(){
 }
 nm_TabSettingsLock(){
 	global
-	MainGui["GuiTheme"].Enabled := 0
 	MainGui["GuiTransparencyUpDown"].Enabled := 0
 	MainGui["AlwaysOnTop"].Enabled := 0
 	MainGui["KeyDelay"].Enabled := 0
@@ -4486,7 +4471,6 @@ nm_TabSettingsLock(){
 }
 nm_TabSettingsUnLock(){
 	global
-	MainGui["GuiTheme"].Enabled := 1
 	MainGui["GuiTransparencyUpDown"].Enabled := 1
 	MainGui["AlwaysOnTop"].Enabled := 1
 	MainGui["KeyDelay"].Enabled := 1
@@ -7792,12 +7776,6 @@ nm_WebhookGUI(*){
 
 ; SETTINGS TAB
 ; ------------------------
-nm_guiThemeSelect(*){
-	GuiTheme := MainGui["GuiTheme"].Text
-	IniWrite GuiTheme, "settings\nm_config.ini", "Settings", "GuiTheme"
-	reload
-	Sleep 10000
-}
 nm_guiTransparencySet(*){
 	global GuiTransparency
 	MainGui["GuiTransparency"].Text := GuiTransparency := MainGui["GuiTransparencyUpDown"].Value * 5
@@ -23061,11 +23039,14 @@ ApplyNatroDarkTheme() {
 	}
 	; Apply the dark theme to every native child control, then flatten push buttons.
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
-		try DllCall("uxtheme\#133", "Ptr", hwnd, "Int", 1, "Int")
-		try DllCall("uxtheme\SetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
 		className := Buffer(128, 0)
 		if DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64) {
 			controlClass := StrGet(className)
+			; Keep Static labels on native rendering to avoid theme-generated text outlines.
+			if (controlClass != "Static") {
+				try DllCall("uxtheme\#133", "Ptr", hwnd, "Int", 1, "Int")
+				try DllCall("uxtheme\SetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
+			}
 			getStyle := (A_PtrSize = 8) ? "GetWindowLongPtr" : "GetWindowLong"
 			setStyle := (A_PtrSize = 8) ? "SetWindowLongPtr" : "SetWindowLong"
 			if (controlClass = "Button") {
