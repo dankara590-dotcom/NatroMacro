@@ -3573,7 +3573,6 @@ SetLoadingProgress(100)
 ;unlock tabs
 nm_LockTabs(0)
 nm_setStatus("Startup", "UI")
-TabCtrl.Focus()
 MainGui.Title := "Natro Macro"
 MainGui["StartButton"].Enabled := 1
 MainGui["PauseButton"].Enabled := 1
@@ -3603,7 +3602,8 @@ if (A_Args.Has(1) && (A_Args[1] = 1)){
 return
 
 nm_AddNavTab(tabName) {
-	global MainGui, NavControls
+	global MainGui, NavControls, TabCtrl
+	TabCtrl.UseTab(0)
 	index := NavControls.Length + 1
 	navY := 49 + (index - 1) * 19
 	nav := MainGui.Add("Text", "x8 y" navY " w114 h17 +0x100 +0x200 +Center Background252C39 cC4CBD8 vNavItem" index, tabName)
@@ -10046,9 +10046,9 @@ nm_showAdvancedSettings(*){
 		i := 1, t1 := t2
 }
 nm_AdvancedGUI(init:=0){
-	global MainGuiLayoutDone
 	global
-	local hBM, GuiCtrl, existingControls := Map()
+	local hBM, GuiCtrl, existingControls
+	existingControls := Map()
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd)
 		existingControls[hwnd] := true
 	TabCtrl.UseTab("Advanced")
