@@ -2655,12 +2655,15 @@ TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Setting
 ; Tab2 keeps page controls as direct MainGui children for compatibility with existing event handlers.
 TabCtrl.UseTab(0)
 MainGui.Add("Text", "x0 y0 w172 h450 Background151E2A vSidebarBg")
-MainGui.SetFont("s9 w600 cF2C14E", "Segoe UI")
-MainGui.Add("Text", "x14 y9 w142 h19 +BackgroundTrans cF2C14E vSidebarTitle", "NATRO")
-MainGui.SetFont("s8 w600 c8793A8", "Segoe UI")
-MainGui.Add("Text", "x14 y28 w142 h14 +BackgroundTrans c8998AC vSidebarSubtitle", "MACRO CONTROL")
+MainGui.SetFont("s10 w700 c111720", "Segoe UI")
+MainGui.Add("Text", "x14 y9 w24 h24 +0x100 +0x200 +Center BackgroundF2C14E c111720 vBrandMark", "N")
+MainGui.SetFont("s9 w700 cF2C14E", "Segoe UI")
+MainGui.Add("Text", "x46 y9 w110 h19 +BackgroundTrans cF2C14E vSidebarTitle", "NATRO")
+MainGui.SetFont("s7 w600 c8998AC", "Segoe UI")
+MainGui.Add("Text", "x46 y28 w110 h14 +BackgroundTrans c8998AC vSidebarSubtitle", "MACRO CONTROL")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y48 w144 h1 0x7 vSidebarDivider")
+MainGui.Add("Text", "x171 y0 w1 h450 Background273344 vSidebarRightDivider")
 MainGui.Add("Text", "x14 y405 w144 h1 0x7")
 MainGui.SetFont("s7 w600 c74849A", "Segoe UI")
 MainGui.Add("Text", "x14 y417 w144 h14 +BackgroundTrans", "BEE SWARM  /  DESKTOP")
@@ -3940,9 +3943,11 @@ nm_AddUIPanel(x, y, w, h, accent := "596A86", panelName := "", hidden := false) 
 	hiddenOpt := hidden ? " Hidden" : ""
 	if (panelName != "") {
 		MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background202A38 v" panelName "Bg" hiddenOpt)
+		MainGui.Add("Text", "x" x " y" y " w" w " h1 Background2D3949" hiddenOpt)
 		MainGui.Add("Text", "x" x " y" y " w3 h" h " Background" accent " v" panelName "Accent" hiddenOpt)
 	} else {
 		MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background202A38")
+		MainGui.Add("Text", "x" x " y" y " w" w " h1 Background2D3949")
 		MainGui.Add("Text", "x" x " y" y " w3 h" h " Background" accent)
 	}
 }
@@ -3953,7 +3958,7 @@ nm_LayoutMainGui(){
 	SetControlDelay(-1)
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
 		; Preserve the HUD chrome and its navigation controls.
-		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["SidebarBg"].Hwnd || hwnd = MainGui["SidebarTitle"].Hwnd || hwnd = MainGui["SidebarSubtitle"].Hwnd || hwnd = MainGui["SidebarDivider"].Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd || hwnd = MainGui["ContentCanvas"].Hwnd || hwnd = MainGui["HeaderContext"].Hwnd || hwnd = MainGui["NavActiveBar"].Hwnd)
+		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["SidebarBg"].Hwnd || hwnd = MainGui["BrandMark"].Hwnd || hwnd = MainGui["SidebarRightDivider"].Hwnd || hwnd = MainGui["SidebarTitle"].Hwnd || hwnd = MainGui["SidebarSubtitle"].Hwnd || hwnd = MainGui["SidebarDivider"].Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd || hwnd = MainGui["ContentCanvas"].Hwnd || hwnd = MainGui["HeaderContext"].Hwnd || hwnd = MainGui["NavActiveBar"].Hwnd)
 			continue
 		isNavControl := false
 		for nav in NavControls {
