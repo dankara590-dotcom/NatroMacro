@@ -2589,7 +2589,8 @@ nm_MajorUpdateHelp(*)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 OnExit(GetOut)
 EnableNatroDarkMode()
-MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", "Natro Macro (Loading 0%)")
+; Let DWM manage the outer window corners instead of forcing a square WS_BORDER.
+MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+OwnDialogs", "Natro Macro (Loading 0%)")
 ; Custom dark theme for the main Natro Macro window.
 MainGui.BackColor := "111720"
 if (GuiTransparency > 0)
@@ -3706,7 +3707,7 @@ nm_AddNavTab(tabName) {
 	; A single rounded hit surface replaces separate square label backgrounds.
 	surface := MainGui.Add("Text", "x9 y" (navY - 1) " w152 h26 +0x100 +0x200 Background202A38")
 	surface.OnEvent("Click", nm_NavButton.Bind(index))
-	nm_RoundGuiControl(surface, 8)
+	nm_RoundGuiControl(surface, 13)
 	nm_SetGuiControlAlpha(surface, 1)
 	MainGui.SetFont("s11 c8998AC", "Segoe MDL2 Assets")
 	icon := MainGui.Add("Text", "x15 y" navY " w22 h24 +0x100 +0x200 +Center +BackgroundTrans c8998AC", Chr(iconGlyphs.Get(tabName, 0xE712)))
@@ -3970,7 +3971,7 @@ nm_AddUIPanel(x, y, w, h, accent := "667A96", panelName := "", hidden := false) 
 		accentCtrl := MainGui.Add("Text", "x" accentX " y" accentY " w3 h" accentH " Background" accent " v" panelName "Accent" hiddenOpt)
 	else
 		accentCtrl := MainGui.Add("Text", "x" accentX " y" accentY " w3 h" accentH " Background" accent hiddenOpt)
-	MainGuiSurfaceControls.Push({Control:bgCtrl, Radius:11, Alpha:226})
+	MainGuiSurfaceControls.Push({Control:bgCtrl, Radius:14, Alpha:220})
 	MainGuiSurfaceControls.Push({Control:accentCtrl, Radius:2, Alpha:255})
 	return bgCtrl
 }
@@ -4035,9 +4036,9 @@ nm_ApplyMainGuiSurfaces() {
 		"CurrentFieldUp", {Radius:5, Alpha:255},
 		"CurrentFieldDown", {Radius:5, Alpha:255},
 		"StatusAccent", {Radius:2, Alpha:255},
-		"StartButton", {Radius:9, Alpha:255},
-		"PauseButton", {Radius:9, Alpha:255},
-		"StopButton", {Radius:9, Alpha:255}
+		"StartButton", {Radius:14, Alpha:255},
+		"PauseButton", {Radius:14, Alpha:255},
+		"StopButton", {Radius:14, Alpha:255}
 	) {
 		try {
 			ctrl := MainGui[name]
@@ -4058,7 +4059,7 @@ nm_ApplyMainGuiSurfaces() {
 			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
 			if (w < 8 || h < 8)
 				continue
-			radius := Min((className = "Button") ? 8 : 7, Floor(h / 2))
+			radius := Min((className = "Button") ? 14 : 7, Floor(h / 2))
 			if (className = "msctls_updown32")
 				radius := Min(4, Floor(h / 2))
 			nm_RoundGuiControl({Hwnd: hwnd}, radius)
@@ -4066,7 +4067,7 @@ nm_ApplyMainGuiSurfaces() {
 	}
 	; Keep all navigation pills rounded, including the Advanced tab when it is added.
 	for nav in NavControls
-		nm_RoundGuiControl(nav.Surface, 8)
+		nm_RoundGuiControl(nav.Surface, 13)
 }
 
 nm_LayoutMainGui(){
