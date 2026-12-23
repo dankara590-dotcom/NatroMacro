@@ -2604,10 +2604,10 @@ MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x0 y450 w940 h1 Background273344")
 MainGui.Add("Text", "x0 y451 w940 h89 Background151E2A")
 ; Compact inset readouts use the same visual language as the page cards.
-MainGui.Add("Text", "x62 y459 w290 h29 Background202B39")
-MainGui.Add("Text", "x426 y459 w494 h29 Background1D2835")
-MainGui.Add("Text", "x62 y459 w2 h29 BackgroundF2C14E")
-MainGui.Add("Text", "x426 y459 w2 h29 Background71829A vStatusAccent")
+MainGui.Add("Text", "x62 y459 w290 h29 Background202B39 vFooterFieldSurface")
+MainGui.Add("Text", "x426 y459 w494 h29 Background1D2835 vFooterStatusSurface")
+MainGui.Add("Text", "x68 y464 w2 h19 BackgroundF2C14E")
+MainGui.Add("Text", "x432 y464 w2 h19 Background71829A vStatusAccent")
 MainGui.SetFont("s8 w600 c8998AC", "Segoe UI")
 MainGui.Add("Text", "x16 y467 w42 -Wrap +BackgroundTrans c8998AC", "FIELD")
 MainGui.Add("Text", "x372 y467 w48 +BackgroundTrans c8998AC", "STATUS")
@@ -2702,18 +2702,10 @@ if (TimersOpen = 1)
 TabCtrl.UseTab("Gather") ; not needed since TabCtrl creation defaults to using first tab, but specified for readability
 ; New header strip matches the three field-rotation cards below.
 nm_AddUIPanel(4, 24, 494, 27, "53647E")
-; Modern field-rotation cards: backgrounds are created before the controls so every
-; existing selector and handler remains interactive above the new surfaces.
-MainGui.Add("Text", "x4 y54 w494 h57 Background202A38")
-MainGui.Add("Text", "x4 y114 w494 h57 Background202A38")
-MainGui.Add("Text", "x4 y174 w494 h57 Background202A38")
-; Hairline top edges make the three field presets read as separate cards.
-MainGui.Add("Text", "x4 y54 w494 h1 Background2D3949")
-MainGui.Add("Text", "x4 y114 w494 h1 Background2D3949")
-MainGui.Add("Text", "x4 y174 w494 h1 Background2D3949")
-MainGui.Add("Text", "x4 y54 w3 h57 BackgroundF2C14E")
-MainGui.Add("Text", "x4 y114 w3 h57 Background596A86")
-MainGui.Add("Text", "x4 y174 w3 h57 Background596A86")
+; Rounded field cards are created before their controls, preserving every original handler.
+nm_AddUIPanel(4, 54, 494, 57, "F2C14E", "GatherPresetOne")
+nm_AddUIPanel(4, 114, 494, 57, "667A96", "GatherPresetTwo")
+nm_AddUIPanel(4, 174, 494, 57, "667A96", "GatherPresetThree")
 MainGui.SetFont("s8 w600 cF2C14E", "Segoe UI")
 MainGui.Add("Text", "x0 y25 w126 +center +BackgroundTrans", "FIELD")
 MainGui.Add("Text", "x126 y25 w205 +center +BackgroundTrans", "PATTERN")
@@ -3712,10 +3704,10 @@ nm_AddNavTab(tabName) {
 	index := NavControls.Length + 1
 	navY := 74 + (index - 1) * 30
 	MainGui.SetFont("s11 c8998AC", "Segoe MDL2 Assets")
-	icon := MainGui.Add("Text", "x15 y" navY " w22 h24 +0x100 +0x200 +Center Background151E2A c8998AC", Chr(iconGlyphs.Get(tabName, 0xE712)))
+	icon := MainGui.Add("Text", "x15 y" navY " w22 h24 +0x100 +0x200 +Center +BackgroundTrans c8998AC", Chr(iconGlyphs.Get(tabName, 0xE712)))
 	icon.OnEvent("Click", nm_NavButton.Bind(index))
 	MainGui.SetFont("s9 w600 cC4CBD8", "Segoe UI")
-	nav := MainGui.Add("Text", "x37 y" navY " w124 h24 +0x100 +0x200 +Left Background151E2A cC4CBD8 vNavItem" index, tabName)
+	nav := MainGui.Add("Text", "x37 y" navY " w124 h24 +0x100 +0x200 +Left +BackgroundTrans cC4CBD8 vNavItem" index, tabName)
 	nav.OnEvent("Click", nm_NavButton.Bind(index))
 	MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 	NavControls.Push({Icon: icon, Label: nav})
@@ -3739,11 +3731,11 @@ nm_SetNavHover(index, hovered) {
 		return
 	nav := NavControls[index]
 	if (hovered) {
-		nav.Icon.Opt("Background2D3D52 cF2C14E")
-		nav.Label.Opt("Background2D3D52 cF3F6FA")
+		nav.Icon.Opt("BackgroundTrans cF2C14E")
+		nav.Label.Opt("BackgroundTrans cF3F6FA")
 	} else {
-		nav.Icon.Opt("Background151E2A c8998AC")
-		nav.Label.Opt("Background151E2A cC4CBD8")
+		nav.Icon.Opt("BackgroundTrans c8998AC")
+		nav.Label.Opt("BackgroundTrans cC4CBD8")
 	}
 }
 
@@ -3849,11 +3841,11 @@ nm_TabChanged(*) {
 	try MainGui["HeaderContext"].Text := pageContext.Get(TabArr[index], "CONFIGURATION")
 	for i, nav in NavControls {
 		if (i = index) {
-			nav.Icon.Opt("Background2D3D52 cF2C14E")
-			nav.Label.Opt("Background2D3D52 cF3F6FA")
+			nav.Icon.Opt("BackgroundTrans cF2C14E")
+			nav.Label.Opt("BackgroundTrans cF3F6FA")
 		} else {
-			nav.Icon.Opt("Background151E2A c8998AC")
-			nav.Label.Opt("Background151E2A cC4CBD8")
+			nav.Icon.Opt("BackgroundTrans c8998AC")
+			nav.Label.Opt("BackgroundTrans cC4CBD8")
 		}
 	}
 	targetY := 74 + (index - 1) * 30
@@ -3949,17 +3941,59 @@ nm_CreateUIClickWave() {
 	return wave
 }
 
-nm_AddUIPanel(x, y, w, h, accent := "596A86", panelName := "", hidden := false) {
-	global MainGui
+nm_AddUIPanel(x, y, w, h, accent := "667A96", panelName := "", hidden := false) {
+	global MainGui, MainGuiSurfaceControls
+	if !IsSet(MainGuiSurfaceControls)
+		MainGuiSurfaceControls := []
 	hiddenOpt := hidden ? " Hidden" : ""
-	if (panelName != "") {
-		MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background202A38 v" panelName "Bg" hiddenOpt)
-		MainGui.Add("Text", "x" x " y" y " w" w " h1 Background2D3949" hiddenOpt)
-		MainGui.Add("Text", "x" x " y" y " w3 h" h " Background" accent " v" panelName "Accent" hiddenOpt)
-	} else {
-		MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background202A38")
-		MainGui.Add("Text", "x" x " y" y " w" w " h1 Background2D3949")
-		MainGui.Add("Text", "x" x " y" y " w3 h" h " Background" accent)
+	lineX := x + 11, lineY := y + 1, lineW := Max(0, w - 22)
+	accentX := x + 1, accentY := y + 9, accentH := Max(4, h - 18)
+	if (panelName != "")
+		bgCtrl := MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background202A38 v" panelName "Bg" hiddenOpt)
+	else
+		bgCtrl := MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background202A38" hiddenOpt)
+	lineCtrl := MainGui.Add("Text", "x" lineX " y" lineY " w" lineW " h1 Background354255" hiddenOpt)
+	if (panelName != "")
+		accentCtrl := MainGui.Add("Text", "x" accentX " y" accentY " w3 h" accentH " Background" accent " v" panelName "Accent" hiddenOpt)
+	else
+		accentCtrl := MainGui.Add("Text", "x" accentX " y" accentY " w3 h" accentH " Background" accent hiddenOpt)
+	MainGuiSurfaceControls.Push({Control:bgCtrl, Radius:11})
+	MainGuiSurfaceControls.Push({Control:accentCtrl, Radius:2})
+	return bgCtrl
+}
+
+nm_RoundGuiControl(ctrl, radius := 10) {
+	global MainGui
+	try {
+		ControlGetPos(&x, &y, &w, &h, ctrl.Hwnd, "ahk_id " MainGui.Hwnd)
+		if (w < 4 || h < 4)
+			return false
+		radius := Min(radius, Floor(Min(w, h) / 2))
+		if (radius < 1)
+			return false
+		region := DllCall("CreateRoundRectRgn", "Int", 0, "Int", 0, "Int", w + 1, "Int", h + 1, "Int", radius * 2, "Int", radius * 2, "Ptr")
+		if !region
+			return false
+		if !DllCall("SetWindowRgn", "Ptr", ctrl.Hwnd, "Ptr", region, "Int", true, "Int") {
+			DllCall("DeleteObject", "Ptr", region)
+			return false
+		}
+		return true
+	}
+	return false
+}
+
+nm_ApplyMainGuiSurfaces() {
+	global MainGui, MainGuiSurfaceControls
+	if IsSet(MainGuiSurfaceControls)
+		for surface in MainGuiSurfaceControls
+			nm_RoundGuiControl(surface.Control, surface.Radius)
+	for name, radius in Map(
+		"BrandMark", 7, "FooterFieldSurface", 10, "FooterStatusSurface", 10,
+		"CurrentFieldUp", 5, "CurrentFieldDown", 5,
+		"StartButton", 8, "PauseButton", 8, "StopButton", 8
+	) {
+		try nm_RoundGuiControl(MainGui[name], radius)
 	}
 }
 
@@ -23313,7 +23347,7 @@ ApplyNatroDarkTheme() {
 	try DllCall("uxtheme\#133", "Ptr", MainGui.Hwnd, "Int", 1, "Int")
 	try DllCall("uxtheme\#104")
 	; Dark title bar, restrained slate border, and rounded corners where supported.
-	for attr, value in Map(19, 1, 20, 1, 33, 2, 34, 0x273344, 35, 0x111720, 36, 0xE8EDF5) {
+	for attr, value in Map(19, 1, 20, 1, 33, 2, 34, 0x273344, 35, 0x111720, 36, 0xE8EDF5, 38, 3) {
 		try {
 			buf := Buffer(4, 0)
 			NumPut("UInt", value, buf)
@@ -23347,5 +23381,7 @@ ApplyNatroDarkTheme() {
 		try DllCall("RedrawWindow", "Ptr", hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
 	}
 	try DllCall("uxtheme\SetWindowTheme", "Ptr", MainGui.Hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
+	; Apply rounded clipping after all controls have their final layout coordinates.
+	nm_ApplyMainGuiSurfaces()
 	try DllCall("RedrawWindow", "Ptr", MainGui.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
 }
