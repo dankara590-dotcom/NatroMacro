@@ -3743,7 +3743,7 @@ nm_FooterActionFromHwnd(hwnd) {
 
 nm_SetFooterActionHover(action, hovered) {
 	global MainGui
-	static baseColors := Map("StartButton", "287A55", "PauseButton", "30394A", "StopButton", "873F49")
+	static baseColors := Map("StartButton", "287A55", "PauseButton", "2B394A", "StopButton", "873F49")
 	static hoverColors := Map("StartButton", "329765", "PauseButton", "3B485E", "StopButton", "A04B57")
 	if (action != "")
 		MainGui[action].Opt("Background" (hovered ? hoverColors[action] : baseColors[action]))
@@ -3838,14 +3838,14 @@ nm_TabChanged(*) {
 			nav.Icon.Opt("Background35445A cF2C14E")
 			nav.Label.Opt("Background35445A cF2C14E")
 		} else {
-			nav.Icon.Opt("Background202A38 c8793A8")
-			nav.Label.Opt("Background202A38 cC4CBD8")
+			nav.Icon.Opt("Background1D2835 c8998AC")
+			nav.Label.Opt("Background1D2835 cC4CBD8")
 		}
 	}
 	targetY := 60 + (index - 1) * 30
 	if !IsSet(NavIndicatorY) {
 		NavIndicatorY := targetY
-		MainGui["NavActiveBar"].Move(7, targetY, 3, 23)
+		MainGui["NavActiveBar"].Move(8, targetY, 3, 24)
 	} else {
 		NavIndicatorTarget := targetY
 		if !IsSet(NavIndicatorTimer)
@@ -3876,7 +3876,7 @@ nm_AdvanceNavIndicator(*) {
 		SetTimer(NavIndicatorTimer, 0)
 	} else
 		NavIndicatorY += delta * 0.42
-	MainGui["NavActiveBar"].Move(7, Round(NavIndicatorY), 3, 23)
+	MainGui["NavActiveBar"].Move(8, Round(NavIndicatorY), 3, 24)
 }
 
 ; WM_COMMAND click notifications cover push buttons, picture icons and SS_NOTIFY labels,
