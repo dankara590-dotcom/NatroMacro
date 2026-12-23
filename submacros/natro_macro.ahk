@@ -2602,7 +2602,7 @@ MainGui.OnEvent("Close", (*) => ExitApp())
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 ; Persistent footer rail: field context, live state, and macro actions stay visible on every page.
 MainGui.Add("Text", "x0 y450 w940 h1 Background273344")
-MainGui.Add("Text", "x0 y451 w940 h89 Background151E2A")
+MainGui.Add("Text", "x0 y451 w940 h89 Background151E2A vFooterRailBg")
 ; Compact inset readouts use the same visual language as the page cards.
 MainGui.Add("Text", "x62 y459 w290 h29 Background202B39 vFooterFieldSurface")
 MainGui.Add("Text", "x426 y459 w494 h29 Background1D2835 vFooterStatusSurface")
@@ -2680,7 +2680,7 @@ NavHoveredIndex := 0, NavTrackHwnd := 0, FooterHoveredAction := ""
 for index, tabName in TabArr
 	nm_AddNavTab(tabName)
 ; Persistent page header lives outside the tab pages; the legacy content starts below it.
-MainGui.Add("Text", "x172 y0 w768 h45 +BackgroundTrans vPageHeaderBg")
+MainGui.Add("Text", "x172 y0 w768 h45 Background1B2633 vPageHeaderBg")
 MainGui.Add("Text", "x172 y0 w3 h45 BackgroundF2C14E vPageHeaderAccent")
 MainGui.SetFont("s11 w600 cE8EDF5", "Segoe UI")
 MainGui.Add("Text", "x190 y8 w430 h26 +BackgroundTrans cE8EDF5 vPageTitle", "GATHER")
@@ -23360,6 +23360,13 @@ nm_UpdateGUIVar(var)
 }
 
 
+; Skip the parent erase only while a DWM system backdrop is active on the main window.
+nm_WM_ERASEBKGND(wParam, lParam, msg, hwnd) {
+	global MainGui, AcrylicBackdropEnabled
+	if (IsSet(MainGui) && IsSet(AcrylicBackdropEnabled) && AcrylicBackdropEnabled && hwnd = MainGui.Hwnd)
+		return 1
+}
+
 ; Apply Windows dark-mode styling to the main window and its native controls.
 ; Enable Windows' supported immersive dark-mode preference before creating controls.
 EnableNatroDarkMode() {
@@ -23368,17 +23375,45 @@ EnableNatroDarkMode() {
 }
 
 ApplyNatroDarkTheme() {
-	global MainGui
+	global MainGui, AcrylicBackdropEnabled
+	static acrylicMessageHooked := false
 	; Allow dark mode for this top-level window (Windows 10 1903+).
 	try DllCall("uxtheme\#133", "Ptr", MainGui.Hwnd, "Int", 1, "Int")
 	try DllCall("uxtheme\#104")
 	; Dark title bar, restrained slate border, and rounded corners where supported.
-	for attr, value in Map(19, 1, 20, 1, 33, 2, 34, 0x273344, 35, 0x111720, 36, 0xE8EDF5, 38, 3) {
+	for attr, value in Map(19, 1, 20, 1, 33, 2, 34, 0x273344, 35, 0x111720, 36, 0xE8EDF5) {
 		try {
 			buf := Buffer(4, 0)
 			NumPut("UInt", value, buf)
 			DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", MainGui.Hwnd, "UInt", attr, "Ptr", buf, "UInt", 4)
 		}
+	}
+	; Windows 11 22H2+ can draw Desktop Acrylic behind the complete window.
+	backdrop := Buffer(4, 0)
+	NumPut("UInt", 3, backdrop) ; DWMSBT_TRANSIENTWINDOW
+	backdropResult := -1
+	try backdropResult := DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", MainGui.Hwnd, "UInt", 38, "Ptr", backdrop, "UInt", 4, "Int")
+	if (backdropResult = 0) {
+		margins := Buffer(16, 0)
+		Loop 4
+			NumPut("Int", -1, margins, (A_Index - 1) * 4)
+		frameResult := -1
+		try frameResult := DllCall("dwmapi\DwmExtendFrameIntoClientArea", "Ptr", MainGui.Hwnd, "Ptr", margins, "Int")
+		if (frameResult = 0) {
+			AcrylicBackdropEnabled := true
+			if !acrylicMessageHooked {
+				OnMessage(0x0014, nm_WM_ERASEBKGND)
+				acrylicMessageHooked := true
+			}
+			for name in ["SidebarBg", "ContentCanvas", "FooterRailBg", "PageHeaderBg"]
+				try MainGui[name].Opt("BackgroundTrans")
+		} else {
+			AcrylicBackdropEnabled := false
+			try MainGui["PageHeaderBg"].Opt("Background1B2633")
+		}
+	} else {
+		AcrylicBackdropEnabled := false
+		try MainGui["PageHeaderBg"].Opt("Background1B2633")
 	}
 	; Apply the dark theme to every native child control, then flatten push buttons.
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
