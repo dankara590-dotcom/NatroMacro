@@ -2680,10 +2680,10 @@ NavHoveredIndex := 0, NavTrackHwnd := 0, FooterHoveredAction := ""
 for index, tabName in TabArr
 	nm_AddNavTab(tabName)
 ; Persistent page header lives outside the tab pages; the legacy content starts below it.
-MainGui.Add("Text", "x172 y0 w768 h45 Background1B2633 vPageHeaderBg")
+MainGui.Add("Text", "x172 y0 w768 h45 +BackgroundTrans vPageHeaderBg")
 MainGui.Add("Text", "x172 y0 w3 h45 BackgroundF2C14E vPageHeaderAccent")
-MainGui.SetFont("s11 w600 cF2C14E", "Segoe UI")
-MainGui.Add("Text", "x190 y8 w430 h26 +BackgroundTrans cF2C14E vPageTitle", "GATHER")
+MainGui.SetFont("s11 w600 cE8EDF5", "Segoe UI")
+MainGui.Add("Text", "x190 y8 w430 h26 +BackgroundTrans cE8EDF5 vPageTitle", "GATHER")
 MainGui.SetFont("s8 w600 c8793A8", "Segoe UI")
 MainGui.Add("Text", "x650 y14 w270 h14 +Right +BackgroundTrans c8998AC vHeaderContext", "FIELD ROTATION / 3 PRESETS")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
@@ -3702,7 +3702,7 @@ nm_AddNavTab(tabName) {
 	)
 	TabCtrl.UseTab(0)
 	index := NavControls.Length + 1
-	navY := 74 + (index - 1) * 30
+	navY := 72 + (index - 1) * 33
 	MainGui.SetFont("s11 c8998AC", "Segoe MDL2 Assets")
 	icon := MainGui.Add("Text", "x15 y" navY " w22 h24 +0x100 +0x200 +Center +BackgroundTrans c8998AC", Chr(iconGlyphs.Get(tabName, 0xE712)))
 	icon.OnEvent("Click", nm_NavButton.Bind(index))
@@ -3848,7 +3848,7 @@ nm_TabChanged(*) {
 			nav.Label.Opt("BackgroundTrans cC4CBD8")
 		}
 	}
-	targetY := 74 + (index - 1) * 30
+	targetY := 72 + (index - 1) * 33
 	if !IsSet(NavIndicatorY) {
 		NavIndicatorY := targetY
 		MainGui["NavActiveBar"].Move(8, targetY, 3, 24)
@@ -3957,8 +3957,8 @@ nm_AddUIPanel(x, y, w, h, accent := "667A96", panelName := "", hidden := false) 
 		accentCtrl := MainGui.Add("Text", "x" accentX " y" accentY " w3 h" accentH " Background" accent " v" panelName "Accent" hiddenOpt)
 	else
 		accentCtrl := MainGui.Add("Text", "x" accentX " y" accentY " w3 h" accentH " Background" accent hiddenOpt)
-	MainGuiSurfaceControls.Push({Control:bgCtrl, Radius:11})
-	MainGuiSurfaceControls.Push({Control:accentCtrl, Radius:2})
+	MainGuiSurfaceControls.Push({Control:bgCtrl, Radius:11, Alpha:226})
+	MainGuiSurfaceControls.Push({Control:accentCtrl, Radius:2, Alpha:255})
 	return bgCtrl
 }
 
@@ -3983,17 +3983,43 @@ nm_RoundGuiControl(ctrl, radius := 10) {
 	return false
 }
 
+nm_SetGuiControlAlpha(ctrl, alpha := 230) {
+	if (alpha >= 255)
+		return true
+	try {
+		hwnd := ctrl.Hwnd
+		getStyle := (A_PtrSize = 8) ? "GetWindowLongPtr" : "GetWindowLong"
+		setStyle := (A_PtrSize = 8) ? "SetWindowLongPtr" : "SetWindowLong"
+		exStyle := DllCall(getStyle, "Ptr", hwnd, "Int", -20, "Ptr")
+		if !(exStyle & 0x80000) {
+			DllCall(setStyle, "Ptr", hwnd, "Int", -20, "Ptr", exStyle | 0x80000, "Ptr")
+			DllCall("SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x27)
+		}
+		return DllCall("SetLayeredWindowAttributes", "Ptr", hwnd, "UInt", 0, "UChar", alpha, "UInt", 0x2, "Int")
+	}
+	return false
+}
+
 nm_ApplyMainGuiSurfaces() {
 	global MainGui, MainGuiSurfaceControls
 	if IsSet(MainGuiSurfaceControls)
-		for surface in MainGuiSurfaceControls
+		for surface in MainGuiSurfaceControls {
 			nm_RoundGuiControl(surface.Control, surface.Radius)
+			nm_SetGuiControlAlpha(surface.Control, surface.Alpha)
+		}
 	for name, radius in Map(
-		"BrandMark", 7, "FooterFieldSurface", 10, "FooterStatusSurface", 10,
+		"BrandMark", 7, "NavActiveBar", 2, "PageHeaderAccent", 2,
+		"FooterFieldSurface", 10, "FooterStatusSurface", 10,
 		"CurrentFieldUp", 5, "CurrentFieldDown", 5,
 		"StartButton", 8, "PauseButton", 8, "StopButton", 8
 	) {
-		try nm_RoundGuiControl(MainGui[name], radius)
+		try {
+			ctrl := MainGui[name]
+			nm_RoundGuiControl(ctrl, radius)
+			alpha := (name = "BrandMark" || name = "NavActiveBar" || name = "PageHeaderAccent") ? 255
+				: (InStr(name, "Button") ? 244 : 230)
+			nm_SetGuiControlAlpha(ctrl, alpha)
+		}
 	}
 }
 
