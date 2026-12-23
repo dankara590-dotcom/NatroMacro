@@ -4014,26 +4014,59 @@ nm_SetGuiControlAlpha(ctrl, alpha := 230) {
 }
 
 nm_ApplyMainGuiSurfaces() {
-	global MainGui, MainGuiSurfaceControls
+	global MainGui, MainGuiSurfaceControls, NavControls
+	; Round and soften every surface created through nm_AddUIPanel().
 	if IsSet(MainGuiSurfaceControls)
 		for surface in MainGuiSurfaceControls {
 			nm_RoundGuiControl(surface.Control, surface.Radius)
 			nm_SetGuiControlAlpha(surface.Control, surface.Alpha)
 		}
-	for name, radius in Map(
-		"BrandMark", 7, "NavActiveBar", 2, "PageHeaderAccent", 2,
-		"FooterFieldSurface", 10, "FooterStatusSurface", 10,
-		"CurrentFieldUp", 5, "CurrentFieldDown", 5,
-		"StartButton", 8, "PauseButton", 8, "StopButton", 8
+	; Major HUD plates have rounded clipping and soft transparency instead of hard edges.
+	for name, spec in Map(
+		"SidebarBg", {Radius:13, Alpha:224},
+		"ContentCanvas", {Radius:13, Alpha:246},
+		"FooterRailBg", {Radius:13, Alpha:226},
+		"PageHeaderBg", {Radius:10, Alpha:224},
+		"BrandMark", {Radius:7, Alpha:255},
+		"NavActiveBar", {Radius:2, Alpha:255},
+		"PageHeaderAccent", {Radius:2, Alpha:255},
+		"FooterFieldSurface", {Radius:10, Alpha:232},
+		"FooterStatusSurface", {Radius:10, Alpha:232},
+		"CurrentFieldUp", {Radius:5, Alpha:255},
+		"CurrentFieldDown", {Radius:5, Alpha:255},
+		"StatusAccent", {Radius:2, Alpha:255},
+		"StartButton", {Radius:9, Alpha:255},
+		"PauseButton", {Radius:9, Alpha:255},
+		"StopButton", {Radius:9, Alpha:255}
 	) {
 		try {
 			ctrl := MainGui[name]
-			nm_RoundGuiControl(ctrl, radius)
-			alpha := (name = "BrandMark" || name = "NavActiveBar" || name = "PageHeaderAccent") ? 255
-				: (InStr(name, "Button") ? 244 : 230)
-			nm_SetGuiControlAlpha(ctrl, alpha)
+			nm_RoundGuiControl(ctrl, spec.Radius)
+			nm_SetGuiControlAlpha(ctrl, spec.Alpha)
 		}
 	}
+	; Native action buttons, editors, selectors and steppers all receive rounded regions.
+	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
+		try {
+			classBuffer := Buffer(128, 0)
+			if !DllCall("GetClassName", "Ptr", hwnd, "Ptr", classBuffer, "Int", 64)
+				continue
+			className := StrGet(classBuffer)
+			if !(className = "Button" || className = "Edit" || className = "ComboBox"
+				|| className = "msctls_updown32" || className = "msctls_trackbar32")
+				continue
+			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
+			if (w < 8 || h < 8)
+				continue
+			radius := Min((className = "Button") ? 8 : 7, Floor(h / 2))
+			if (className = "msctls_updown32")
+				radius := Min(4, Floor(h / 2))
+			nm_RoundGuiControl({Hwnd: hwnd}, radius)
+		}
+	}
+	; Keep all navigation pills rounded, including the Advanced tab when it is added.
+	for nav in NavControls
+		nm_RoundGuiControl(nav.Surface, 8)
 }
 
 nm_LayoutMainGui(){
