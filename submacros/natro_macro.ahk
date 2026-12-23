@@ -2667,7 +2667,7 @@ MainGui.Add("Text", "x46 y28 w110 h14 +BackgroundTrans c8998AC vSidebarSubtitle"
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y48 w144 h1 0x7 vSidebarDivider")
 MainGui.SetFont("s7 w700 c74849A", "Segoe UI")
-MainGui.Add("Text", "x14 y55 w144 h12 +BackgroundTrans", "WORKSPACE")
+MainGui.Add("Text", "x14 y55 w144 h12 +BackgroundTrans vSidebarWorkspace", "WORKSPACE")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x171 y0 w1 h450 Background273344 vSidebarRightDivider")
 MainGui.Add("Text", "x14 y405 w144 h1 0x7")
@@ -3969,7 +3969,7 @@ nm_LayoutMainGui(){
 	SetControlDelay(-1)
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
 		; Preserve the HUD chrome and its navigation controls.
-		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["SidebarBg"].Hwnd || hwnd = MainGui["BrandMark"].Hwnd || hwnd = MainGui["SidebarRightDivider"].Hwnd || hwnd = MainGui["SidebarTitle"].Hwnd || hwnd = MainGui["SidebarSubtitle"].Hwnd || hwnd = MainGui["SidebarDivider"].Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageHeaderAccent"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd || hwnd = MainGui["ContentCanvas"].Hwnd || hwnd = MainGui["HeaderContext"].Hwnd || hwnd = MainGui["NavActiveBar"].Hwnd)
+		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["SidebarBg"].Hwnd || hwnd = MainGui["BrandMark"].Hwnd || hwnd = MainGui["SidebarRightDivider"].Hwnd || hwnd = MainGui["SidebarTitle"].Hwnd || hwnd = MainGui["SidebarSubtitle"].Hwnd || hwnd = MainGui["SidebarDivider"].Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageHeaderAccent"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd || hwnd = MainGui["ContentCanvas"].Hwnd || hwnd = MainGui["HeaderContext"].Hwnd || hwnd = MainGui["NavActiveBar"].Hwnd || hwnd = MainGui["SidebarWorkspace"].Hwnd)
 			continue
 		isNavControl := false
 		for nav in NavControls {
