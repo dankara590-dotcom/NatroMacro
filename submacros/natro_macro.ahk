@@ -23352,6 +23352,7 @@ EnableNatroDarkMode() {
 
 ApplyNatroDarkTheme() {
 	global MainGui
+	try MainGui["GuiTransparency"].Text := "SOLID"
 	; Use the regular opaque Natro window. Do not extend the DWM frame into
 	; the client area: that can leave child controls over an unpainted backdrop.
 	try DllCall("uxtheme\#133", "Ptr", MainGui.Hwnd, "Int", 1, "Int")
