@@ -2592,7 +2592,13 @@ EnableNatroDarkMode()
 MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", "Natro Macro (Loading 0%)")
 ; Custom dark theme for the main Natro Macro window.
 MainGui.BackColor := "171B26"
-WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
+if (GuiTransparency > 0)
+	if (GuiTransparency > 0)
+		WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
+	else
+		WinSetTransparent "Off", MainGui
+else
+	WinSetTransparent "Off", MainGui
 MainGui.Show("x" GuiX " y" GuiY " w800 h460")
 SetLoadingProgress(percent) => MainGui.Title := "Natro Macro (Loading " Round(percent) "%)"
 MainGui.OnEvent("Close", (*) => ExitApp())
@@ -2645,12 +2651,12 @@ for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend"
 	%v%:=0
 #include "*i %A_ScriptDir%\..\settings\personal.ahk"
 
-; Keep the content surface behind Tab3: Tab3 page controls live in its own child dialog.
+; Keep the content surface behind the page controls.
 MainGui.Add("Text", "x150 y31 w650 h348 Background1D2330 vContentCanvas")
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
-(TabCtrl := MainGui.Add("Tab3", "x0 y-1 w800 h380 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
-; Tab3 keeps page controls in an isolated child dialog for reliable page visibility and painting.
+(TabCtrl := MainGui.Add("Tab2", "x0 y-1 w800 h380 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
+; Tab2 keeps page controls as direct MainGui children for compatibility with existing event handlers.
 TabCtrl.UseTab(0)
 MainGui.Add("Text", "x0 y0 w150 h379 Background202735 vSidebarBg")
 MainGui.SetFont("s9 w600 cF2C14E", "Bahnschrift")
@@ -3853,8 +3859,8 @@ nm_NavButton(index, GuiCtrl, *) {
 	global TabCtrl, MainGui
 	if (TabCtrl.Value = index)
 		return
-	; Tab3 owns its page visibility and redraw cycle. Do not force a full-window
-	; RedrawWindow here; that can interfere with the layered MainGui window.
+	; Tab2 keeps page controls parented to MainGui, preserving Natro's existing
+	; event routing. Let the tab control manage its own page visibility.
 	TabCtrl.Choose(index)
 	nm_TabChanged()
 	; Final visibility guard: a page change must never leave the main window hidden.
@@ -3942,49 +3948,42 @@ nm_AddUIPanel(x, y, w, h, accent := "596A86", panelName := "", hidden := false) 
 }
 
 nm_LayoutMainGui(){
-	global MainGui, TabCtrl, MainGuiLayoutDone
+	global MainGui, TabCtrl, MainGuiLayoutDone, NavControls
 	oldControlDelay := A_ControlDelay
 	SetControlDelay(-1)
-
-	; Tab3 hosts page controls inside an invisible child dialog. Move only those
-	; controls, using that dialog as the coordinate space; the sidebar/header/footer
-	; remain normal MainGui children and are never touched by the page layout.
-	pageDialog := DllCall("GetParent", "Ptr", MainGui["FieldName1"].Hwnd, "Ptr")
-	if (!pageDialog || pageDialog = MainGui.Hwnd) {
-		SetControlDelay(oldControlDelay)
-		throw Error("Unable to locate the Tab3 page container.")
-	}
-
-	dialogX := 0, dialogY := 0, dialogW := 0, dialogH := 0
-	try ControlGetPos(&dialogX, &dialogY, &dialogW, &dialogH, pageDialog, "ahk_id " MainGui.Hwnd)
-
-	for hwnd in WinGetControlsHwnd("ahk_id " pageDialog) {
-		; Ignore nested implementation controls (for example ComboBox edit children).
-		if (DllCall("GetParent", "Ptr", hwnd, "Ptr") != pageDialog)
+	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
+		; Preserve the HUD chrome and its navigation controls.
+		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["SidebarBg"].Hwnd || hwnd = MainGui["SidebarTitle"].Hwnd || hwnd = MainGui["SidebarSubtitle"].Hwnd || hwnd = MainGui["SidebarDivider"].Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd || hwnd = MainGui["ContentCanvas"].Hwnd || hwnd = MainGui["HeaderContext"].Hwnd || hwnd = MainGui["NavActiveBar"].Hwnd)
+			continue
+		isNavControl := false
+		for nav in NavControls {
+			if (hwnd = nav.Icon.Hwnd || hwnd = nav.Label.Hwnd) {
+				isNavControl := true
+				break
+			}
+		}
+		if isNavControl
 			continue
 		try {
-			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " pageDialog)
-			; Reflow legacy page controls into the 650x348 content area.
+			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
+			; Tab2 keeps page controls as direct MainGui children, matching Natro's
+			; existing event routing and coordinate system.
 			if (y >= 0 && y < 239 && x >= 0 && x < 520) {
 				className := Buffer(128, 0)
 				DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64)
 				controlClass := StrGet(className)
-				; ComboBox height also controls its native drop-down list; keep it unchanged.
 				isPlantersPanel := (hwnd = MainGui["PlantersConfigPanelBg"].Hwnd
 					|| hwnd = MainGui["PlantersConfigPanelAccent"].Hwnd
 					|| hwnd = MainGui["PlantersCyclePanelBg"].Hwnd
 					|| hwnd = MainGui["PlantersCyclePanelAccent"].Hwnd)
 				targetHeight := isPlantersPanel ? Round(h * 1.45) : (controlClass = "ComboBox") ? h : Round(h * 1.35)
-				targetX := Round(150 + x * 1.22) - dialogX
-				targetY := Round(y * 1.45) - dialogY
-				ControlMove(targetX, targetY, Round(w * 1.22), targetHeight, hwnd, "ahk_id " pageDialog)
+				ControlMove(Round(150 + x * 1.22), Round(y * 1.45), Round(w * 1.22), targetHeight, hwnd, "ahk_id " MainGui.Hwnd)
 			}
 		}
 	}
 	SetControlDelay(oldControlDelay)
 	MainGuiLayoutDone := true
 }
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; GUI FUNCTIONS
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
