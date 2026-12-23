@@ -23354,13 +23354,13 @@ ApplyNatroDarkTheme() {
 	global MainGui
 	; Use the regular opaque Natro window. Do not extend the DWM frame into
 	; the client area: that can leave child controls over an unpainted backdrop.
-	try DllCall("uxtheme\\#133", "Ptr", MainGui.Hwnd, "Int", 1, "Int")
-	try DllCall("uxtheme\\#104")
+	try DllCall("uxtheme\#133", "Ptr", MainGui.Hwnd, "Int", 1, "Int")
+	try DllCall("uxtheme\#104")
 	for attr, value in Map(19, 1, 20, 1, 33, 2, 34, 0x203754, 35, 0x0B1220, 36, 0xE8EDF5) {
 		try {
 			buf := Buffer(4, 0)
 			NumPut("UInt", value, buf)
-			DllCall("dwmapi\\DwmSetWindowAttribute", "Ptr", MainGui.Hwnd, "UInt", attr, "Ptr", buf, "UInt", 4)
+			DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", MainGui.Hwnd, "UInt", attr, "Ptr", buf, "UInt", 4)
 		}
 	}
 	; Keep native controls native. Only apply Windows dark-mode preferences;
@@ -23370,13 +23370,13 @@ ApplyNatroDarkTheme() {
 		if DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64) {
 			controlClass := StrGet(className)
 			if (controlClass != "Static") {
-				try DllCall("uxtheme\\#133", "Ptr", hwnd, "Int", 1, "Int")
-				try DllCall("uxtheme\\SetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
+				try DllCall("uxtheme\#133", "Ptr", hwnd, "Int", 1, "Int")
+				try DllCall("uxtheme\SetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
 			}
 		}
 		try DllCall("RedrawWindow", "Ptr", hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
 	}
-	try DllCall("uxtheme\\SetWindowTheme", "Ptr", MainGui.Hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
+	try DllCall("uxtheme\SetWindowTheme", "Ptr", MainGui.Hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
 	nm_ApplyMainGuiSurfaces()
 	try DllCall("RedrawWindow", "Ptr", MainGui.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
 }
