@@ -2663,6 +2663,9 @@ MainGui.SetFont("s7 w600 c8998AC", "Segoe UI")
 MainGui.Add("Text", "x46 y28 w110 h14 +BackgroundTrans c8998AC vSidebarSubtitle", "MACRO CONTROL")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y48 w144 h1 0x7 vSidebarDivider")
+MainGui.SetFont("s7 w700 c74849A", "Segoe UI")
+MainGui.Add("Text", "x14 y55 w144 h12 +BackgroundTrans", "WORKSPACE")
+MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x171 y0 w1 h450 Background273344 vSidebarRightDivider")
 MainGui.Add("Text", "x14 y405 w144 h1 0x7")
 MainGui.SetFont("s7 w600 c74849A", "Segoe UI")
@@ -2675,13 +2678,14 @@ for index, tabName in TabArr
 	nm_AddNavTab(tabName)
 ; Persistent page header lives outside the tab pages; the legacy content starts below it.
 MainGui.Add("Text", "x172 y0 w768 h45 Background1B2633 vPageHeaderBg")
+MainGui.Add("Text", "x172 y0 w3 h45 BackgroundF2C14E vPageHeaderAccent")
 MainGui.SetFont("s11 w600 cF2C14E", "Segoe UI")
 MainGui.Add("Text", "x190 y8 w430 h26 +BackgroundTrans cF2C14E vPageTitle", "GATHER")
 MainGui.SetFont("s8 w600 c8793A8", "Segoe UI")
 MainGui.Add("Text", "x650 y14 w270 h14 +Right +BackgroundTrans c8998AC vHeaderContext", "FIELD ROTATION / 3 PRESETS")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x172 y45 w768 h1 0x7 vPageHeaderDivider")
-MainGui.Add("Text", "x8 y60 w3 h24 BackgroundF2C14E vNavActiveBar")
+MainGui.Add("Text", "x8 y74 w3 h24 BackgroundF2C14E vNavActiveBar")
 TabCtrl.UseTab("Gather")
 ; check for update
 try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
@@ -3699,7 +3703,7 @@ nm_AddNavTab(tabName) {
 	)
 	TabCtrl.UseTab(0)
 	index := NavControls.Length + 1
-	navY := 60 + (index - 1) * 30
+	navY := 74 + (index - 1) * 30
 	MainGui.SetFont("s11 c8998AC", "Segoe MDL2 Assets")
 	icon := MainGui.Add("Text", "x15 y" navY " w22 h24 +0x100 +0x200 +Center Background1D2835 c8998AC", Chr(iconGlyphs.Get(tabName, 0xE712)))
 	icon.OnEvent("Click", nm_NavButton.Bind(index))
@@ -3845,7 +3849,7 @@ nm_TabChanged(*) {
 			nav.Label.Opt("Background1D2835 cC4CBD8")
 		}
 	}
-	targetY := 60 + (index - 1) * 30
+	targetY := 74 + (index - 1) * 30
 	if !IsSet(NavIndicatorY) {
 		NavIndicatorY := targetY
 		MainGui["NavActiveBar"].Move(8, targetY, 3, 24)
@@ -3958,7 +3962,7 @@ nm_LayoutMainGui(){
 	SetControlDelay(-1)
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
 		; Preserve the HUD chrome and its navigation controls.
-		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["SidebarBg"].Hwnd || hwnd = MainGui["BrandMark"].Hwnd || hwnd = MainGui["SidebarRightDivider"].Hwnd || hwnd = MainGui["SidebarTitle"].Hwnd || hwnd = MainGui["SidebarSubtitle"].Hwnd || hwnd = MainGui["SidebarDivider"].Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd || hwnd = MainGui["ContentCanvas"].Hwnd || hwnd = MainGui["HeaderContext"].Hwnd || hwnd = MainGui["NavActiveBar"].Hwnd)
+		if (hwnd = TabCtrl.Hwnd || hwnd = MainGui["SidebarBg"].Hwnd || hwnd = MainGui["BrandMark"].Hwnd || hwnd = MainGui["SidebarRightDivider"].Hwnd || hwnd = MainGui["SidebarTitle"].Hwnd || hwnd = MainGui["SidebarSubtitle"].Hwnd || hwnd = MainGui["SidebarDivider"].Hwnd || hwnd = MainGui["PageHeaderBg"].Hwnd || hwnd = MainGui["PageHeaderAccent"].Hwnd || hwnd = MainGui["PageTitle"].Hwnd || hwnd = MainGui["PageHeaderDivider"].Hwnd || hwnd = MainGui["ContentCanvas"].Hwnd || hwnd = MainGui["HeaderContext"].Hwnd || hwnd = MainGui["NavActiveBar"].Hwnd)
 			continue
 		isNavControl := false
 		for nav in NavControls {
