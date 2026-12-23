@@ -2621,7 +2621,10 @@ MainGui.Add("Text", "x118 y459 w48 h29 +Center +BackgroundTrans vCurrentFieldInd
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x170 y459 w178 h29 +Left +BackgroundTrans vCurrentField", CurrentField:=FieldName%CurrentFieldNum%)
 nm_UpdateFooterFieldIndex()
-MainGui.Add("Text", "x434 y463 w478 h22 +BackgroundTrans vstate", "Startup: UI")
+MainGui.SetFont("s8 c596A86", "Segoe UI")
+MainGui.Add("Text", "x434 y464 w12 h18 +Center +BackgroundTrans c596A86 vStatusDot", "●")
+MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
+MainGui.Add("Text", "x450 y463 w462 h22 +BackgroundTrans vstate", "Startup: UI")
 MainGui.Add("Text", "x360 y460 w1 h27 Background344255")
 
 ; version label and links
@@ -3709,10 +3712,10 @@ nm_AddNavTab(tabName) {
 	index := NavControls.Length + 1
 	navY := 74 + (index - 1) * 30
 	MainGui.SetFont("s11 c8998AC", "Segoe MDL2 Assets")
-	icon := MainGui.Add("Text", "x15 y" navY " w22 h24 +0x100 +0x200 +Center Background1D2835 c8998AC", Chr(iconGlyphs.Get(tabName, 0xE712)))
+	icon := MainGui.Add("Text", "x15 y" navY " w22 h24 +0x100 +0x200 +Center Background151E2A c8998AC", Chr(iconGlyphs.Get(tabName, 0xE712)))
 	icon.OnEvent("Click", nm_NavButton.Bind(index))
 	MainGui.SetFont("s9 w600 cC4CBD8", "Segoe UI")
-	nav := MainGui.Add("Text", "x43 y" navY " w118 h24 +0x100 +0x200 +Left Background1D2835 cC4CBD8 vNavItem" index, tabName)
+	nav := MainGui.Add("Text", "x37 y" navY " w124 h24 +0x100 +0x200 +Left Background151E2A cC4CBD8 vNavItem" index, tabName)
 	nav.OnEvent("Click", nm_NavButton.Bind(index))
 	MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 	NavControls.Push({Icon: icon, Label: nav})
@@ -3736,11 +3739,11 @@ nm_SetNavHover(index, hovered) {
 		return
 	nav := NavControls[index]
 	if (hovered) {
-		nav.Icon.Opt("Background2A3849 cF2C14E")
-		nav.Label.Opt("Background2A3849 cFFFFFF")
+		nav.Icon.Opt("Background2D3D52 cF2C14E")
+		nav.Label.Opt("Background2D3D52 cF3F6FA")
 	} else {
-		nav.Icon.Opt("Background1D2835 c8998AC")
-		nav.Label.Opt("Background1D2835 cC4CBD8")
+		nav.Icon.Opt("Background151E2A c8998AC")
+		nav.Label.Opt("Background151E2A cC4CBD8")
 	}
 }
 
@@ -3846,11 +3849,11 @@ nm_TabChanged(*) {
 	try MainGui["HeaderContext"].Text := pageContext.Get(TabArr[index], "CONFIGURATION")
 	for i, nav in NavControls {
 		if (i = index) {
-			nav.Icon.Opt("Background35445A cF2C14E")
-			nav.Label.Opt("Background35445A cF2C14E")
+			nav.Icon.Opt("Background2D3D52 cF2C14E")
+			nav.Label.Opt("Background2D3D52 cF3F6FA")
 		} else {
-			nav.Icon.Opt("Background1D2835 c8998AC")
-			nav.Label.Opt("Background1D2835 cC4CBD8")
+			nav.Icon.Opt("Background151E2A c8998AC")
+			nav.Label.Opt("Background151E2A cC4CBD8")
 		}
 	}
 	targetY := 74 + (index - 1) * 30
@@ -10973,6 +10976,7 @@ nm_setStatus(newState:=0, newObjective:=0){
 		"Found", "86D570", "Holding", "D59B56", "Looting", "86D570"
 	)
 	try MainGui["StatusAccent"].Opt("Background" statusAccentColors.Get(newState ? newState : state, "596A86"))
+	try MainGui["StatusDot"].Opt("c" statusAccentColors.Get(newState ? newState : state, "596A86"))
 
 	statuslog.Push("[" A_Hour ":" A_Min ":" A_Sec "] " (InStr(stateString, "`n") ? SubStr(stateString, 1, InStr(stateString, "`n")-1) : stateString))
 	statuslog.RemoveAt(1,(statuslog.Length>15) ? statuslog.Length-15 : 0), len:=statuslog.Length
