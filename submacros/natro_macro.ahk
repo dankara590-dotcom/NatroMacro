@@ -2590,7 +2590,7 @@ nm_MajorUpdateHelp(*)
 OnExit(GetOut)
 EnableNatroDarkMode()
 ; Let DWM manage the outer window corners instead of forcing a square WS_BORDER.
-MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+OwnDialogs", "Natro Macro (Loading 0%)")
+MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", "Natro Macro (Loading 0%)")
 ; Custom dark theme for the main Natro Macro window.
 MainGui.BackColor := "0B1220"
 ; Keep text and controls fully opaque; the DWM backdrop supplies the glass material.
@@ -3995,7 +3995,8 @@ nm_RoundGuiControl(ctrl, radius := 10) {
 
 nm_ApplyMainGuiSurfaces() {
 	global MainGui, MainGuiSurfaceControls, NavControls
-	; Apply the same restrained corner radius to cards and their accent rails.
+	; Round only decorative surfaces. Native inputs and buttons keep their full
+	; rectangular hitboxes and original Windows rendering.
 	if IsSet(MainGuiSurfaceControls)
 		for surface in MainGuiSurfaceControls
 			nm_RoundGuiControl(surface.Control, surface.Radius)
@@ -4007,38 +4008,9 @@ nm_ApplyMainGuiSurfaces() {
 	) {
 		try nm_RoundGuiControl(MainGui[name], radius)
 	}
-	; Round only push buttons, editors and selectors. Checkboxes/radio controls keep
-	; their native indicator and text geometry.
-	getStyle := (A_PtrSize = 8) ? "GetWindowLongPtr" : "GetWindowLong"
-	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
-		try {
-			classBuffer := Buffer(128, 0)
-			if !DllCall("GetClassName", "Ptr", hwnd, "Ptr", classBuffer, "Int", 64)
-				continue
-			className := StrGet(classBuffer)
-			if !(className = "Button" || className = "Edit" || className = "ComboBox"
-				|| className = "msctls_updown32" || className = "msctls_trackbar32")
-				continue
-			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
-			if (w < 8 || h < 8)
-				continue
-			if (className = "Button") {
-				style := DllCall(getStyle, "Ptr", hwnd, "Int", -16, "Ptr")
-				buttonType := style & 0xF
-				if (buttonType != 0 && buttonType != 1)
-					continue
-				radius := Min(6, Floor(h / 2))
-			} else if (className = "ComboBox")
-				radius := Min(5, Floor(h / 2))
-			else if (className = "msctls_trackbar32")
-				radius := Min(3, Floor(h / 2))
-			else
-				radius := Min(4, Floor(h / 2))
-			nm_RoundGuiControl({Hwnd: hwnd}, radius)
-		}
-	}
-	for nav in NavControls
-		nm_RoundGuiControl(nav.Surface, 6)
+	if IsSet(NavControls)
+		for nav in NavControls
+			try nm_RoundGuiControl(nav.Surface, 6)
 }
 
 nm_LayoutMainGui(){
@@ -23371,13 +23343,6 @@ nm_UpdateGUIVar(var)
 }
 
 
-; Skip the parent erase only while a DWM system backdrop is active on the main window.
-nm_WM_ERASEBKGND(wParam, lParam, msg, hwnd) {
-	global MainGui, AcrylicBackdropEnabled
-	if (IsSet(MainGui) && IsSet(AcrylicBackdropEnabled) && AcrylicBackdropEnabled && hwnd = MainGui.Hwnd)
-		return 1
-}
-
 ; Apply Windows dark-mode styling to the main window and its native controls.
 ; Enable Windows' supported immersive dark-mode preference before creating controls.
 EnableNatroDarkMode() {
@@ -23386,77 +23351,32 @@ EnableNatroDarkMode() {
 }
 
 ApplyNatroDarkTheme() {
-	global MainGui, AcrylicBackdropEnabled
-	static acrylicMessageHooked := false
-	; Allow dark mode for this top-level window (Windows 10 1903+).
-	try DllCall("uxtheme\#133", "Ptr", MainGui.Hwnd, "Int", 1, "Int")
-	try DllCall("uxtheme\#104")
-	; Dark title bar, restrained slate border, and rounded corners where supported.
+	global MainGui
+	; Use the regular opaque Natro window. Do not extend the DWM frame into
+	; the client area: that can leave child controls over an unpainted backdrop.
+	try DllCall("uxtheme\\#133", "Ptr", MainGui.Hwnd, "Int", 1, "Int")
+	try DllCall("uxtheme\\#104")
 	for attr, value in Map(19, 1, 20, 1, 33, 2, 34, 0x203754, 35, 0x0B1220, 36, 0xE8EDF5) {
 		try {
 			buf := Buffer(4, 0)
 			NumPut("UInt", value, buf)
-			DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", MainGui.Hwnd, "UInt", attr, "Ptr", buf, "UInt", 4)
+			DllCall("dwmapi\\DwmSetWindowAttribute", "Ptr", MainGui.Hwnd, "UInt", attr, "Ptr", buf, "UInt", 4)
 		}
 	}
-	; Windows 11 22H2+ can draw Desktop Acrylic behind the complete window.
-	backdrop := Buffer(4, 0)
-	NumPut("UInt", 3, backdrop) ; DWMSBT_TRANSIENTWINDOW
-	backdropResult := -1
-	try backdropResult := DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", MainGui.Hwnd, "UInt", 38, "Ptr", backdrop, "UInt", 4, "Int")
-	if (backdropResult = 0) {
-		margins := Buffer(16, 0)
-		Loop 4
-			NumPut("Int", -1, margins, (A_Index - 1) * 4)
-		frameResult := -1
-		try frameResult := DllCall("dwmapi\DwmExtendFrameIntoClientArea", "Ptr", MainGui.Hwnd, "Ptr", margins, "Int")
-		if (frameResult = 0) {
-			AcrylicBackdropEnabled := true
-			try MainGui["GuiTransparency"].Text := "DWM GLASS"
-			if !acrylicMessageHooked {
-				OnMessage(0x0014, nm_WM_ERASEBKGND)
-				acrylicMessageHooked := true
-			}
-			for name in ["SidebarBg", "ContentCanvas", "FooterRailBg", "PageHeaderBg"]
-				try MainGui[name].Opt("BackgroundTrans")
-		} else {
-			AcrylicBackdropEnabled := false
-			try MainGui["GuiTransparency"].Text := "SOLID"
-			try MainGui["PageHeaderBg"].Opt("Background14243A")
-		}
-	} else {
-		AcrylicBackdropEnabled := false
-		try MainGui["GuiTransparency"].Text := "SOLID"
-		try MainGui["PageHeaderBg"].Opt("Background14243A")
-	}
-	; Apply the dark theme to every native child control, then flatten push buttons.
+	; Keep native controls native. Only apply Windows dark-mode preferences;
+	; do not rewrite Button/Edit/ComboBox styles or clip their window regions.
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
 		className := Buffer(128, 0)
 		if DllCall("GetClassName", "Ptr", hwnd, "Ptr", className, "Int", 64) {
 			controlClass := StrGet(className)
-			; Keep Static labels on native rendering to avoid theme-generated text outlines.
 			if (controlClass != "Static") {
-				try DllCall("uxtheme\#133", "Ptr", hwnd, "Int", 1, "Int")
-				try DllCall("uxtheme\SetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
-			}
-			getStyle := (A_PtrSize = 8) ? "GetWindowLongPtr" : "GetWindowLong"
-			setStyle := (A_PtrSize = 8) ? "SetWindowLongPtr" : "SetWindowLong"
-			if (controlClass = "Button") {
-				; Flat native buttons keep their original click handlers and enabled states.
-				style := DllCall(getStyle, "Ptr", hwnd, "Int", -16, "Ptr")
-				DllCall(setStyle, "Ptr", hwnd, "Int", -16, "Ptr", style | 0x8000, "Ptr")
-			} else if (controlClass = "Edit" || controlClass = "ComboBox") {
-				; Replace the heavy sunken 3D edge with a light static edge.
-				exStyle := DllCall(getStyle, "Ptr", hwnd, "Int", -20, "Ptr")
-				exStyle := (exStyle & ~0x200) | 0x20000
-				DllCall(setStyle, "Ptr", hwnd, "Int", -20, "Ptr", exStyle, "Ptr")
-				DllCall("SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x27)
+				try DllCall("uxtheme\\#133", "Ptr", hwnd, "Int", 1, "Int")
+				try DllCall("uxtheme\\SetWindowTheme", "Ptr", hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
 			}
 		}
 		try DllCall("RedrawWindow", "Ptr", hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
 	}
-	try DllCall("uxtheme\SetWindowTheme", "Ptr", MainGui.Hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
-	; Apply rounded clipping after all controls have their final layout coordinates.
+	try DllCall("uxtheme\\SetWindowTheme", "Ptr", MainGui.Hwnd, "Str", "DarkMode_Explorer", "Ptr", 0)
 	nm_ApplyMainGuiSurfaces()
 	try DllCall("RedrawWindow", "Ptr", MainGui.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)
 }
