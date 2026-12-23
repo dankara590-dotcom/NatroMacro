@@ -2592,41 +2592,39 @@ EnableNatroDarkMode()
 ; Let DWM manage the outer window corners instead of forcing a square WS_BORDER.
 MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+OwnDialogs", "Natro Macro (Loading 0%)")
 ; Custom dark theme for the main Natro Macro window.
-MainGui.BackColor := "111720"
-if (GuiTransparency > 0)
-	WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
-else
-	WinSetTransparent "Off", MainGui
+MainGui.BackColor := "0B1220"
+; Keep text and controls fully opaque; the DWM backdrop supplies the glass material.
+WinSetTransparent "Off", MainGui
 MainGui.Show("x" GuiX " y" GuiY " w940 h540")
 SetLoadingProgress(percent) => MainGui.Title := "Natro Macro (Loading " Round(percent) "%)"
 MainGui.OnEvent("Close", (*) => ExitApp())
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 ; Persistent footer rail: field context, live state, and macro actions stay visible on every page.
-MainGui.Add("Text", "x0 y450 w940 h1 Background273344")
-MainGui.Add("Text", "x0 y451 w940 h89 Background151E2A vFooterRailBg")
+MainGui.Add("Text", "x0 y450 w940 h1 Background203754")
+MainGui.Add("Text", "x0 y451 w940 h89 Background0D1829 vFooterRailBg")
 ; Compact inset readouts use the same visual language as the page cards.
-MainGui.Add("Text", "x62 y459 w290 h29 Background202B39 vFooterFieldSurface")
-MainGui.Add("Text", "x426 y459 w494 h29 Background1D2835 vFooterStatusSurface")
-MainGui.Add("Text", "x68 y464 w2 h19 BackgroundF2C14E")
-MainGui.Add("Text", "x432 y464 w2 h19 Background71829A vStatusAccent")
+MainGui.Add("Text", "x62 y459 w290 h29 Background15243A vFooterFieldSurface")
+MainGui.Add("Text", "x426 y459 w494 h29 Background14243A vFooterStatusSurface")
+MainGui.Add("Text", "x68 y464 w2 h19 Background5B9BFF")
+MainGui.Add("Text", "x432 y464 w2 h19 Background5B9BFF vStatusAccent")
 MainGui.SetFont("s8 w600 c8998AC", "Segoe UI")
 MainGui.Add("Text", "x16 y467 w42 -Wrap +BackgroundTrans c8998AC", "FIELD")
 MainGui.Add("Text", "x372 y467 w48 +BackgroundTrans c8998AC", "STATUS")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.SetFont("s11 c8793A8", "Segoe MDL2 Assets")
-MainGui.Add("Text", "x68 y463 w20 h20 +0x100 +0x200 +Center +Background2B394A Disabled vCurrentFieldUp", Chr(0xE76B)).OnEvent("Click", nm_currentFieldUp)
-MainGui.Add("Text", "x90 y463 w20 h20 +0x100 +0x200 +Center +Background2B394A Disabled vCurrentFieldDown", Chr(0xE76C)).OnEvent("Click", nm_currentFieldDown)
+MainGui.Add("Text", "x68 y463 w20 h20 +0x100 +0x200 +Center +Background203754 Disabled vCurrentFieldUp", Chr(0xE76B)).OnEvent("Click", nm_currentFieldUp)
+MainGui.Add("Text", "x90 y463 w20 h20 +0x100 +0x200 +Center +Background203754 Disabled vCurrentFieldDown", Chr(0xE76C)).OnEvent("Click", nm_currentFieldDown)
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
-MainGui.SetFont("s8 w600 cF2C14E", "Segoe UI")
+MainGui.SetFont("s8 w600 c5B9BFF", "Segoe UI")
 MainGui.Add("Text", "x118 y459 w48 h29 +Center +BackgroundTrans vCurrentFieldIndex", "01 / 03")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x170 y459 w178 h29 +Left +BackgroundTrans vCurrentField", CurrentField:=FieldName%CurrentFieldNum%)
 nm_UpdateFooterFieldIndex()
-MainGui.SetFont("s8 c596A86", "Segoe UI")
-MainGui.Add("Text", "x434 y464 w12 h18 +Center +BackgroundTrans c596A86 vStatusDot", "●")
+MainGui.SetFont("s8 c4F85C4", "Segoe UI")
+MainGui.Add("Text", "x434 y464 w12 h18 +Center +BackgroundTrans c4F85C4 vStatusDot", "●")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x450 y463 w462 h22 +BackgroundTrans vstate", "Startup: UI")
-MainGui.Add("Text", "x360 y460 w1 h27 Background344255")
+MainGui.Add("Text", "x360 y460 w1 h27 Background203754")
 
 ; version label and links
 (GuiCtrl := MainGui.Add("Text", "x850 y518 vVersionText", "v" versionID)).OnEvent("Click", nm_showAdvancedSettings), GuiCtrl.Move(932 - (VersionWidth := TextExtent("v" VersionID, GuiCtrl)), 518)
@@ -2642,9 +2640,9 @@ Gdip_DisposeImage(pBM), DllCall("DeleteObject", "Ptr", hBM)
 
 ; Primary actions remain persistent and keep their original click handlers and hotkeys.
 MainGui.SetFont("s9 w600 cFFFFFF Norm", "Segoe UI")
-MainGui.Add("Text", "x16 y496 w104 h30 +0x100 +Center +0x200 Background287A55 Disabled vStartButton", "START  (" StartHotkey ")").OnEvent("Click", nm_StartButton)
+MainGui.Add("Text", "x16 y496 w104 h30 +0x100 +Center +0x200 Background2563EB Disabled vStartButton", "START  (" StartHotkey ")").OnEvent("Click", nm_StartButton)
 MainGui.SetFont("s9 w600 cE8EDF5 Norm", "Segoe UI")
-MainGui.Add("Text", "x128 y496 w104 h30 +0x100 +Center +0x200 Background2B394A Disabled vPauseButton", "PAUSE  (" PauseHotkey ")").OnEvent("Click", nm_PauseButton)
+MainGui.Add("Text", "x128 y496 w104 h30 +0x100 +Center +0x200 Background203754 Disabled vPauseButton", "PAUSE  (" PauseHotkey ")").OnEvent("Click", nm_PauseButton)
 MainGui.SetFont("s9 w600 cFFFFFF Norm", "Segoe UI")
 MainGui.Add("Text", "x240 y496 w104 h30 +0x100 +Center +0x200 Background873F49 Disabled vStopButton", "STOP  (" StopHotkey ")").OnEvent("Click", nm_StopButton)
 for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend","PFieldGuidExtendMins","PFieldBoostExtend","PPopStarExtend"]
@@ -2652,17 +2650,17 @@ for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend"
 #include "*i %A_ScriptDir%\..\settings\personal.ahk"
 
 ; Keep the content surface behind the page controls.
-MainGui.Add("Text", "x172 y46 w768 h404 Background141C27 vContentCanvas")
+MainGui.Add("Text", "x172 y46 w768 h404 Background0C1728 vContentCanvas")
 ; add tabs
 TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Settings","Misc"], (BuffDetectReset = 1) && TabArr.Push("Advanced")
 (TabCtrl := MainGui.Add("Tab2", "x0 y-1 w940 h450 -Wrap Buttons", TabArr)).OnEvent("Change", nm_TabChanged)
 ; Tab2 keeps page controls as direct MainGui children for compatibility with existing event handlers.
 TabCtrl.UseTab(0)
-MainGui.Add("Text", "x0 y0 w172 h450 Background151E2A vSidebarBg")
-MainGui.SetFont("s10 w700 c111720", "Segoe UI")
-MainGui.Add("Text", "x14 y9 w24 h24 +0x100 +0x200 +Center BackgroundF2C14E c111720 vBrandMark", "N")
-MainGui.SetFont("s9 w700 cF2C14E", "Segoe UI")
-MainGui.Add("Text", "x46 y9 w110 h19 +BackgroundTrans cF2C14E vSidebarTitle", "NATRO")
+MainGui.Add("Text", "x0 y0 w172 h450 Background0D1829 vSidebarBg")
+MainGui.SetFont("s10 w700 cFFFFFF", "Segoe UI")
+MainGui.Add("Text", "x14 y9 w24 h24 +0x100 +0x200 +Center Background5B9BFF cFFFFFF vBrandMark", "N")
+MainGui.SetFont("s9 w700 c5B9BFF", "Segoe UI")
+MainGui.Add("Text", "x46 y9 w110 h19 +BackgroundTrans cEAF2FF vSidebarTitle", "NATRO")
 MainGui.SetFont("s7 w600 c8998AC", "Segoe UI")
 MainGui.Add("Text", "x46 y28 w110 h14 +BackgroundTrans c8998AC vSidebarSubtitle", "MACRO CONTROL")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
@@ -2670,7 +2668,7 @@ MainGui.Add("Text", "x14 y48 w144 h1 0x7 vSidebarDivider")
 MainGui.SetFont("s7 w700 c74849A", "Segoe UI")
 MainGui.Add("Text", "x14 y55 w144 h12 +BackgroundTrans vSidebarWorkspace", "WORKSPACE")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
-MainGui.Add("Text", "x171 y0 w1 h450 Background273344 vSidebarRightDivider")
+MainGui.Add("Text", "x171 y0 w1 h450 Background203754 vSidebarRightDivider")
 MainGui.Add("Text", "x14 y405 w144 h1 0x7")
 MainGui.SetFont("s7 w600 c74849A", "Segoe UI")
 MainGui.Add("Text", "x14 y417 w144 h14 +BackgroundTrans", "BEE SWARM  /  DESKTOP")
@@ -2681,15 +2679,15 @@ NavHoveredIndex := 0, NavTrackHwnd := 0, FooterHoveredAction := ""
 for index, tabName in TabArr
 	nm_AddNavTab(tabName)
 ; Persistent page header lives outside the tab pages; the legacy content starts below it.
-MainGui.Add("Text", "x172 y0 w768 h45 Background1B2633 vPageHeaderBg")
-MainGui.Add("Text", "x172 y0 w3 h45 BackgroundF2C14E vPageHeaderAccent")
-MainGui.SetFont("s11 w600 cE8EDF5", "Segoe UI")
-MainGui.Add("Text", "x190 y8 w430 h26 +BackgroundTrans cE8EDF5 vPageTitle", "GATHER")
+MainGui.Add("Text", "x172 y0 w768 h45 Background14243A vPageHeaderBg")
+MainGui.Add("Text", "x172 y0 w3 h45 Background5B9BFF vPageHeaderAccent")
+MainGui.SetFont("s11 w600 cEAF2FF", "Segoe UI")
+MainGui.Add("Text", "x190 y8 w430 h26 +BackgroundTrans cEAF2FF vPageTitle", "GATHER")
 MainGui.SetFont("s8 w600 c8793A8", "Segoe UI")
 MainGui.Add("Text", "x650 y14 w270 h14 +Right +BackgroundTrans c8998AC vHeaderContext", "FIELD ROTATION / 3 PRESETS")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x172 y45 w768 h1 0x7 vPageHeaderDivider")
-MainGui.Add("Text", "x8 y74 w3 h24 BackgroundF2C14E vNavActiveBar")
+MainGui.Add("Text", "x8 y74 w3 h24 Background5B9BFF vNavActiveBar")
 TabCtrl.UseTab("Gather")
 ; check for update
 try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
@@ -2702,12 +2700,12 @@ if (TimersOpen = 1)
 ; ------------------------
 TabCtrl.UseTab("Gather") ; not needed since TabCtrl creation defaults to using first tab, but specified for readability
 ; New header strip matches the three field-rotation cards below.
-nm_AddUIPanel(4, 24, 494, 27, "53647E")
+nm_AddUIPanel(4, 24, 494, 27, "477DBD")
 ; Rounded field cards are created before their controls, preserving every original handler.
-nm_AddUIPanel(4, 54, 494, 57, "F2C14E", "GatherPresetOne")
-nm_AddUIPanel(4, 114, 494, 57, "667A96", "GatherPresetTwo")
-nm_AddUIPanel(4, 174, 494, 57, "667A96", "GatherPresetThree")
-MainGui.SetFont("s8 w600 cF2C14E", "Segoe UI")
+nm_AddUIPanel(4, 54, 494, 57, "5B9BFF", "GatherPresetOne")
+nm_AddUIPanel(4, 114, 494, 57, "5D91CE", "GatherPresetTwo")
+nm_AddUIPanel(4, 174, 494, 57, "5D91CE", "GatherPresetThree")
+MainGui.SetFont("s8 w600 c5B9BFF", "Segoe UI")
 MainGui.Add("Text", "x0 y25 w126 +center +BackgroundTrans", "FIELD")
 MainGui.Add("Text", "x126 y25 w205 +center +BackgroundTrans", "PATTERN")
 MainGui.Add("Text", "x331 y25 w83 +center +BackgroundTrans", "LIMITS")
@@ -2873,7 +2871,7 @@ SetLoadingProgress(27)
 TabCtrl.UseTab("Misc")
 ; Tool groups share a consistent card surface.
 for panel in [[5,24,160,144],[5,168,160,62],[170,24,160,62],[170,106,160,62],[170,168,160,62],[335,24,160,84],[335,108,160,60],[335,168,160,62]]
-	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "596A86")
+	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "4F85C4")
 MainGui.SetFont("s9 w600 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y27 w142 h12 +BackgroundTrans cCFD6E4 s8 w600", "Hive Tools")
 MainGui.Add("Text", "x14 y171 w142 h12 +BackgroundTrans cCFD6E4 s8 w600", "Other Tools")
@@ -2911,9 +2909,9 @@ MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 ; ------------------------
 TabCtrl.UseTab("Status")
 ; Separate log, statistics, and integration panels.
-nm_AddUIPanel(5, 23, 240, 210, "F2C14E")
-nm_AddUIPanel(250, 23, 245, 160, "53647E")
-nm_AddUIPanel(250, 185, 245, 48, "596A86")
+nm_AddUIPanel(5, 23, 240, 210, "5B9BFF")
+nm_AddUIPanel(250, 23, 245, 160, "477DBD")
+nm_AddUIPanel(250, 185, 245, 48, "4F85C4")
 MainGui.SetFont("s9 w600 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y26 w65 h12 +BackgroundTrans cCFD6E4 s8 w600", "Status Log")
 MainGui.Add("Text", "x259 y26 w227 h12 +BackgroundTrans cCFD6E4 s8 w600", "Stats")
@@ -2940,7 +2938,7 @@ SetLoadingProgress(28)
 TabCtrl.UseTab("Settings")
 ; Settings are grouped as individual work areas.
 for panel in [[5,25,160,65],[5,95,160,65],[5,165,160,70],[170,25,160,35],[170,65,160,170],[335,25,160,165],[335,190,160,45]]
-	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "596A86")
+	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "4F85C4")
 MainGui.SetFont("s9 w600 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y28 w70 h12 +BackgroundTrans cCFD6E4 s8 w600", "Window")
 MainGui.Add("Text", "x14 y98 w50 h12 +BackgroundTrans cCFD6E4 s8 w600", "Hive")
@@ -3050,14 +3048,14 @@ SetLoadingProgress(30)
 ;------------------------
 TabCtrl.UseTab("Collect/Kill")
 ; Dedicated cards follow the Collect/Kill sub-view so unused modules stay hidden.
-nm_AddUIPanel(5, 42, 125, 124, "53647E", "CollectPanel")
-nm_AddUIPanel(5, 168, 125, 68, "596A86", "MemoryPanel")
-nm_AddUIPanel(135, 42, 165, 105, "596A86", "DispensersPanel")
-nm_AddUIPanel(305, 42, 190, 105, "F2C14E", "BlenderPanel")
-nm_AddUIPanel(135, 149, 360, 87, "53647E", "BeesmasPanel")
-nm_AddUIPanel(10, 42, 134, 188, "53647E", "KillBugRunPanel", true)
-nm_AddUIPanel(149, 42, 341, 60, "F2C14E", "KillStingersPanel", true)
-nm_AddUIPanel(149, 104, 341, 126, "596A86", "KillBossesPanel", true)
+nm_AddUIPanel(5, 42, 125, 124, "477DBD", "CollectPanel")
+nm_AddUIPanel(5, 168, 125, 68, "4F85C4", "MemoryPanel")
+nm_AddUIPanel(135, 42, 165, 105, "4F85C4", "DispensersPanel")
+nm_AddUIPanel(305, 42, 190, 105, "5B9BFF", "BlenderPanel")
+nm_AddUIPanel(135, 149, 360, 87, "477DBD", "BeesmasPanel")
+nm_AddUIPanel(10, 42, 134, 188, "477DBD", "KillBugRunPanel", true)
+nm_AddUIPanel(149, 42, 341, 60, "5B9BFF", "KillStingersPanel", true)
+nm_AddUIPanel(149, 104, 341, 126, "4F85C4", "KillBossesPanel", true)
 ;sub-tabs
 MainGui.Add("Button", "x4 y21 w246 h18 vCollectSubTab Disabled", "Collect").OnEvent("Click", nm_CollectKillButton)
 MainGui.Add("Button", "x250 y21 w246 h18 vKillSubTab", "Kill").OnEvent("Click", nm_CollectKillButton)
@@ -3149,7 +3147,7 @@ MainGui.Add("Text", "x431 y125 w41 h16 +Center +0x200 vBlenderAmountNum Hidden")
 MainGui.Add("UpDown", "vBlenderAmount Range1-999 Hidden", 1)
 MainGui.Add("Text", "x435 y106 vBlenderAmountText Hidden", "Amount")
 MainGui.Add("Text", "x435 y50 h13 vBlenderRepeatText Hidden", "Repeat")
-MainGui.SetFont("s9 w600 cF2C14E Norm", "Segoe UI")
+MainGui.SetFont("s9 w600 c5B9BFF Norm", "Segoe UI")
 MainGui.Add("Text", "x332 y58 w80 vblendertitle1 Hidden", "Add Item")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x307 y74 w103 h1 vblenderline1 Hidden 0x7")
@@ -3281,10 +3279,10 @@ SetLoadingProgress(31)
 ;------------------------
 TabCtrl.UseTab("Boost")
 ; Four modules: field boost, hotbar, shrine, and stickers.
-nm_AddUIPanel(10, 25, 285, 72, "F2C14E")
-nm_AddUIPanel(10, 97, 285, 138, "53647E")
-nm_AddUIPanel(300, 25, 192, 105, "596A86")
-nm_AddUIPanel(300, 130, 192, 105, "596A86")
+nm_AddUIPanel(10, 25, 285, 72, "5B9BFF")
+nm_AddUIPanel(10, 97, 285, 138, "477DBD")
+nm_AddUIPanel(300, 25, 192, 105, "4F85C4")
+nm_AddUIPanel(300, 130, 192, 105, "4F85C4")
 
 ;boosters
 MainGui.SetFont("s9 w600 cE8EDF5 Norm", "Segoe UI")
@@ -3328,7 +3326,7 @@ MainGui.Add("Text", "x426 y108 w41 h16 +Center +0x200 vShrineAmountNum Hidden")
 MainGui.Add("UpDown", "vShrineAmount Range1-999 Hidden", 1)
 MainGui.Add("Text", "x430 y89 vShrineAmountText Hidden", "Amount")
 MainGui.Add("Text", "x430 y33 vShrineRepeatText Hidden", "Repeat")
-MainGui.SetFont("s9 w600 cF2C14E Norm", "Segoe UI")
+MainGui.SetFont("s9 w600 c5B9BFF Norm", "Segoe UI")
 MainGui.Add("Text", "x327 y41 w80 vshrinetitle1 Hidden", "Add Item")
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x302 y57 w103 h1 vShrineline1 Hidden 0x7")
@@ -3394,7 +3392,7 @@ MainGui.Add("Button", "xp+59 yp w12 h16 vSPERight Disabled", ">").OnEvent("Click
 TabCtrl.UseTab("Quests")
 ; Six quest areas and the shared settings area use matching cards.
 for panel in [[5,23,150,108],[5,131,150,38],[5,170,150,68],[160,23,165,108],[160,131,165,108],[330,23,165,108],[330,131,165,108]]
-	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "596A86")
+	nm_AddUIPanel(panel[1], panel[2], panel[3], panel[4], "4F85C4")
 MainGui.SetFont("s9 w600 cE8EDF5 Norm", "Segoe UI")
 MainGui.Add("Text", "x14 y23 w60 h12 +BackgroundTrans cCFD6E4 s8 w600", "Polar Bear")
 MainGui.Add("Text", "x14 y131 w60 h12 +BackgroundTrans cCFD6E4 s8 w600", "Honey Bee")
@@ -3448,8 +3446,8 @@ MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 ;------------------------
 TabCtrl.UseTab("Planters")
 ; Split planter configuration from cycle and harvest controls.
-nm_AddUIPanel(4, 22, 345, 215, "53647E", "PlantersConfigPanel")
-nm_AddUIPanel(355, 22, 140, 215, "F2C14E", "PlantersCyclePanel")
+nm_AddUIPanel(4, 22, 345, 215, "477DBD", "PlantersConfigPanel")
+nm_AddUIPanel(355, 22, 140, 215, "5B9BFF", "PlantersCyclePanel")
 MainGui.Add("Slider", "x364 y24 w130 h19 vPlanterMode Range0-2 AltSubmit Thick16 TickInterval1 Page1 Disabled", PlanterMode).OnEvent("Change", ba_PlanterSwitch)
 MainGui.Add("Text", "x366 y43 h20 cRed +Center +BackgroundTrans", "OFF")
 MainGui.Add("Text", "x410 y43 h20 c0xFF9200 +Center +BackgroundTrans", "MANUAL")
@@ -3705,10 +3703,9 @@ nm_AddNavTab(tabName) {
 	index := NavControls.Length + 1
 	navY := 72 + (index - 1) * 33
 	; A single rounded hit surface replaces separate square label backgrounds.
-	surface := MainGui.Add("Text", "x9 y" (navY - 1) " w152 h26 +0x100 +0x200 Background202A38")
+	surface := MainGui.Add("Text", "x9 y" (navY - 1) " w152 h26 +0x100 +0x200 Hidden Background1C3558")
 	surface.OnEvent("Click", nm_NavButton.Bind(index))
-	nm_RoundGuiControl(surface, 13)
-	nm_SetGuiControlAlpha(surface, 1)
+	nm_RoundGuiControl(surface, 6)
 	MainGui.SetFont("s11 c8998AC", "Segoe MDL2 Assets")
 	icon := MainGui.Add("Text", "x15 y" navY " w22 h24 +0x100 +0x200 +Center +BackgroundTrans c8998AC", Chr(iconGlyphs.Get(tabName, 0xE712)))
 	icon.OnEvent("Click", nm_NavButton.Bind(index))
@@ -3737,15 +3734,14 @@ nm_SetNavHover(index, hovered) {
 		return
 	nav := NavControls[index]
 	if (hovered) {
-		nav.Surface.Opt("Background2A3849")
-		nm_SetGuiControlAlpha(nav.Surface, 128)
-		nav.Icon.Opt("BackgroundTrans cF2C14E")
-		nav.Label.Opt("BackgroundTrans cF3F6FA")
+		nav.Surface.Opt("Background1A3152")
+		nav.Surface.Visible := true
+		nav.Icon.Opt("BackgroundTrans c5B9BFF")
+		nav.Label.Opt("BackgroundTrans cEAF2FF")
 	} else {
-		nav.Surface.Opt("Background202A38")
-		nm_SetGuiControlAlpha(nav.Surface, 1)
-		nav.Icon.Opt("BackgroundTrans c8998AC")
-		nav.Label.Opt("BackgroundTrans cC4CBD8")
+		nav.Surface.Visible := false
+		nav.Icon.Opt("BackgroundTrans c91A6C4")
+		nav.Label.Opt("BackgroundTrans cC4D4EA")
 	}
 }
 
@@ -3759,8 +3755,8 @@ nm_FooterActionFromHwnd(hwnd) {
 
 nm_SetFooterActionHover(action, hovered) {
 	global MainGui
-	static baseColors := Map("StartButton", "287A55", "PauseButton", "2B394A", "StopButton", "873F49")
-	static hoverColors := Map("StartButton", "329765", "PauseButton", "3B485E", "StopButton", "A04B57")
+	static baseColors := Map("StartButton", "2563EB", "PauseButton", "203754", "StopButton", "873F49")
+	static hoverColors := Map("StartButton", "3B82F6", "PauseButton", "3B485E", "StopButton", "A04B57")
 	if (action != "")
 		MainGui[action].Opt("Background" (hovered ? hoverColors[action] : baseColors[action]))
 }
@@ -3851,15 +3847,14 @@ nm_TabChanged(*) {
 	try MainGui["HeaderContext"].Text := pageContext.Get(TabArr[index], "CONFIGURATION")
 	for i, nav in NavControls {
 		if (i = index) {
-			nav.Surface.Opt("Background2D3D52")
-			nm_SetGuiControlAlpha(nav.Surface, 188)
-			nav.Icon.Opt("BackgroundTrans cF2C14E")
-			nav.Label.Opt("BackgroundTrans cF3F6FA")
+			nav.Surface.Opt("Background1C3B63")
+			nav.Surface.Visible := true
+			nav.Icon.Opt("BackgroundTrans c5B9BFF")
+			nav.Label.Opt("BackgroundTrans cEAF2FF")
 		} else {
-			nav.Surface.Opt("Background202A38")
-			nm_SetGuiControlAlpha(nav.Surface, 1)
-			nav.Icon.Opt("BackgroundTrans c8998AC")
-			nav.Label.Opt("BackgroundTrans cC4CBD8")
+			nav.Surface.Visible := false
+			nav.Icon.Opt("BackgroundTrans c91A6C4")
+			nav.Label.Opt("BackgroundTrans cC4D4EA")
 		}
 	}
 	targetY := 72 + (index - 1) * 33
@@ -3955,24 +3950,24 @@ nm_CreateUIClickWave() {
 	return wave
 }
 
-nm_AddUIPanel(x, y, w, h, accent := "667A96", panelName := "", hidden := false) {
+nm_AddUIPanel(x, y, w, h, accent := "5B9BFF", panelName := "", hidden := false) {
 	global MainGui, MainGuiSurfaceControls
 	if !IsSet(MainGuiSurfaceControls)
 		MainGuiSurfaceControls := []
 	hiddenOpt := hidden ? " Hidden" : ""
-	lineX := x + 11, lineY := y + 1, lineW := Max(0, w - 22)
-	accentX := x + 1, accentY := y + 9, accentH := Max(4, h - 18)
+	lineX := x + 9, lineY := y + 1, lineW := Max(0, w - 18)
+	accentX := x + 8, accentY := y + 8, accentH := Max(4, h - 16)
 	if (panelName != "")
-		bgCtrl := MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background202A38 v" panelName "Bg" hiddenOpt)
+		bgCtrl := MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background15243A v" panelName "Bg" hiddenOpt)
 	else
-		bgCtrl := MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background202A38" hiddenOpt)
-	lineCtrl := MainGui.Add("Text", "x" lineX " y" lineY " w" lineW " h1 Background354255" hiddenOpt)
+		bgCtrl := MainGui.Add("Text", "x" x " y" y " w" w " h" h " Background15243A" hiddenOpt)
+	lineCtrl := MainGui.Add("Text", "x" lineX " y" lineY " w" lineW " h1 Background263F60" hiddenOpt)
 	if (panelName != "")
-		accentCtrl := MainGui.Add("Text", "x" accentX " y" accentY " w3 h" accentH " Background" accent " v" panelName "Accent" hiddenOpt)
+		accentCtrl := MainGui.Add("Text", "x" accentX " y" accentY " w2 h" accentH " Background" accent " v" panelName "Accent" hiddenOpt)
 	else
-		accentCtrl := MainGui.Add("Text", "x" accentX " y" accentY " w3 h" accentH " Background" accent hiddenOpt)
-	MainGuiSurfaceControls.Push({Control:bgCtrl, Radius:14, Alpha:220})
-	MainGuiSurfaceControls.Push({Control:accentCtrl, Radius:2, Alpha:255})
+		accentCtrl := MainGui.Add("Text", "x" accentX " y" accentY " w2 h" accentH " Background" accent hiddenOpt)
+	MainGuiSurfaceControls.Push({Control:bgCtrl, Radius:8})
+	MainGuiSurfaceControls.Push({Control:accentCtrl, Radius:1})
 	return bgCtrl
 }
 
@@ -3997,56 +3992,23 @@ nm_RoundGuiControl(ctrl, radius := 10) {
 	return false
 }
 
-nm_SetGuiControlAlpha(ctrl, alpha := 230) {
-	if (alpha >= 255)
-		return true
-	try {
-		hwnd := ctrl.Hwnd
-		getStyle := (A_PtrSize = 8) ? "GetWindowLongPtr" : "GetWindowLong"
-		setStyle := (A_PtrSize = 8) ? "SetWindowLongPtr" : "SetWindowLong"
-		exStyle := DllCall(getStyle, "Ptr", hwnd, "Int", -20, "Ptr")
-		if !(exStyle & 0x80000) {
-			DllCall(setStyle, "Ptr", hwnd, "Int", -20, "Ptr", exStyle | 0x80000, "Ptr")
-			DllCall("SetWindowPos", "Ptr", hwnd, "Ptr", 0, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x27)
-		}
-		return DllCall("SetLayeredWindowAttributes", "Ptr", hwnd, "UInt", 0, "UChar", alpha, "UInt", 0x2, "Int")
-	}
-	return false
-}
-
 nm_ApplyMainGuiSurfaces() {
 	global MainGui, MainGuiSurfaceControls, NavControls
-	; Round and soften every surface created through nm_AddUIPanel().
+	; Apply the same restrained corner radius to cards and their accent rails.
 	if IsSet(MainGuiSurfaceControls)
-		for surface in MainGuiSurfaceControls {
+		for surface in MainGuiSurfaceControls
 			nm_RoundGuiControl(surface.Control, surface.Radius)
-			nm_SetGuiControlAlpha(surface.Control, surface.Alpha)
-		}
-	; Major HUD plates have rounded clipping and soft transparency instead of hard edges.
-	for name, spec in Map(
-		"SidebarBg", {Radius:13, Alpha:224},
-		"ContentCanvas", {Radius:13, Alpha:246},
-		"FooterRailBg", {Radius:13, Alpha:226},
-		"PageHeaderBg", {Radius:10, Alpha:224},
-		"BrandMark", {Radius:7, Alpha:255},
-		"NavActiveBar", {Radius:2, Alpha:255},
-		"PageHeaderAccent", {Radius:2, Alpha:255},
-		"FooterFieldSurface", {Radius:10, Alpha:232},
-		"FooterStatusSurface", {Radius:10, Alpha:232},
-		"CurrentFieldUp", {Radius:5, Alpha:255},
-		"CurrentFieldDown", {Radius:5, Alpha:255},
-		"StatusAccent", {Radius:2, Alpha:255},
-		"StartButton", {Radius:14, Alpha:255},
-		"PauseButton", {Radius:14, Alpha:255},
-		"StopButton", {Radius:14, Alpha:255}
+	for name, radius in Map(
+		"BrandMark", 4,
+		"FooterFieldSurface", 7, "FooterStatusSurface", 7,
+		"CurrentFieldUp", 4, "CurrentFieldDown", 4,
+		"StartButton", 6, "PauseButton", 6, "StopButton", 6
 	) {
-		try {
-			ctrl := MainGui[name]
-			nm_RoundGuiControl(ctrl, spec.Radius)
-			nm_SetGuiControlAlpha(ctrl, spec.Alpha)
-		}
+		try nm_RoundGuiControl(MainGui[name], radius)
 	}
-	; Native action buttons, editors, selectors and steppers all receive rounded regions.
+	; Round only push buttons, editors and selectors. Checkboxes/radio controls keep
+	; their native indicator and text geometry.
+	getStyle := (A_PtrSize = 8) ? "GetWindowLongPtr" : "GetWindowLong"
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
 		try {
 			classBuffer := Buffer(128, 0)
@@ -4059,15 +4021,23 @@ nm_ApplyMainGuiSurfaces() {
 			ControlGetPos(&x, &y, &w, &h, hwnd, "ahk_id " MainGui.Hwnd)
 			if (w < 8 || h < 8)
 				continue
-			radius := Min((className = "Button") ? 14 : 7, Floor(h / 2))
-			if (className = "msctls_updown32")
+			if (className = "Button") {
+				style := DllCall(getStyle, "Ptr", hwnd, "Int", -16, "Ptr")
+				buttonType := style & 0xF
+				if (buttonType != 0 && buttonType != 1)
+					continue
+				radius := Min(6, Floor(h / 2))
+			} else if (className = "ComboBox")
+				radius := Min(5, Floor(h / 2))
+			else if (className = "msctls_trackbar32")
+				radius := Min(3, Floor(h / 2))
+			else
 				radius := Min(4, Floor(h / 2))
 			nm_RoundGuiControl({Hwnd: hwnd}, radius)
 		}
 	}
-	; Keep all navigation pills rounded, including the Advanced tab when it is added.
 	for nav in NavControls
-		nm_RoundGuiControl(nav.Surface, 13)
+		nm_RoundGuiControl(nav.Surface, 6)
 }
 
 nm_LayoutMainGui(){
@@ -5415,7 +5385,7 @@ nm_SetSaveFieldIcon(index, enabled) {
 	global MainGui
 	ctrl := MainGui["SaveFieldDefault" index]
 	ctrl.Enabled := enabled
-	ctrl.SetFont(enabled ? "s12 cF2C14E" : "s12 c667085", "Segoe MDL2 Assets")
+	ctrl.SetFont(enabled ? "s12 c5B9BFF" : "s12 c667085", "Segoe MDL2 Assets")
 	ctrl.Redraw()
 }
 nm_SaveFieldDefault(GuiCtrl, *){
@@ -5570,8 +5540,8 @@ nm_CollectKillButton(GuiCtrl, *){
 	MainGui["CollectSubTab"].Enabled := p
 	MainGui["KillSubTab"].Enabled := !p
 	; The disabled sub-tab is the selected view; give it the same active treatment as the main sidebar.
-	MainGui["CollectSubTab"].Opt(p ? "Background202A38 cC4CBD8" : "Background35445A cF2C14E")
-	MainGui["KillSubTab"].Opt(p ? "Background35445A cF2C14E" : "Background202A38 cC4CBD8")
+	MainGui["CollectSubTab"].Opt(p ? "Background15243A cC4CBD8" : "Background35445A c5B9BFF")
+	MainGui["KillSubTab"].Opt(p ? "Background35445A c5B9BFF" : "Background15243A cC4CBD8")
 
 	for i,c in [0,1] ; hide first, then show
 	{
@@ -8163,13 +8133,8 @@ nm_guiTransparencySet(*){
 	global GuiTransparency
 	MainGui["GuiTransparency"].Text := GuiTransparency := MainGui["GuiTransparencyUpDown"].Value * 5
 	IniWrite GuiTransparency, "settings\nm_config.ini", "Settings", "GuiTransparency"
-	if (GuiTransparency > 0)
-		WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
-	else {
-		; Restore full opacity before disabling the layered-window transparency style.
-		WinSetTransparent 255, MainGui
-		WinSetTransparent "Off", MainGui
-	}
+; Foreground text stays opaque. DWM controls the backdrop instead of fading the HWND.
+	WinSetTransparent "Off", MainGui
 }
 nm_AlwaysOnTop(*){
 	global
@@ -10314,10 +10279,10 @@ nm_AdvancedGUI(init:=0){
 		existingControls[hwnd] := true
 	TabCtrl.UseTab("Advanced")
 	; Advanced tools follow the same card language.
-	nm_AddUIPanel(5, 24, 240, 90, "596A86")
+	nm_AddUIPanel(5, 24, 240, 90, "4F85C4")
 	nm_AddUIPanel(5, 114, 240, 76, "C06A6A")
-	nm_AddUIPanel(255, 24, 240, 38, "53647E")
-	nm_AddUIPanel(255, 62, 240, 168, "596A86")
+	nm_AddUIPanel(255, 24, 240, 38, "477DBD")
+	nm_AddUIPanel(255, 62, 240, 168, "4F85C4")
 	MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 	MainGui.SetFont("s9 w600 cE8EDF5 Norm", "Segoe UI")
 	MainGui.Add("Text", "x14 y27 w222 h12 +BackgroundTrans cCFD6E4 s8 w600", "Fallback Private Servers")
@@ -11056,7 +11021,7 @@ nm_setStatus(newState:=0, newObjective:=0){
 	static statusTextColors := Map(
 		"Error", "FFC1C1", "Warning", "F0C98E", "Paused", "F0C98E",
 		"Gathering", "B9E8AD", "Begin", "B9E8AD", "Converting", "B9D8F6",
-		"Detected", "F2C14E", "Searching", "B9D8F6", "Checking", "B9D8F6",
+		"Detected", "5B9BFF", "Searching", "B9D8F6", "Checking", "B9D8F6",
 		"Found", "B9E8AD", "Holding", "F0C98E", "Looting", "B9E8AD"
 	)
 
@@ -11079,11 +11044,11 @@ nm_setStatus(newState:=0, newObjective:=0){
 	static statusAccentColors := Map(
 		"Error", "C06A6A", "Warning", "D59B56", "Paused", "D59B56",
 		"Gathering", "86D570", "Begin", "86D570", "Converting", "6A9BD5",
-		"Detected", "F2C14E", "Searching", "6A9BD5", "Checking", "6A9BD5",
+		"Detected", "5B9BFF", "Searching", "6A9BD5", "Checking", "6A9BD5",
 		"Found", "86D570", "Holding", "D59B56", "Looting", "86D570"
 	)
-	try MainGui["StatusAccent"].Opt("Background" statusAccentColors.Get(newState ? newState : state, "596A86"))
-	try MainGui["StatusDot"].Opt("c" statusAccentColors.Get(newState ? newState : state, "596A86"))
+	try MainGui["StatusAccent"].Opt("Background" statusAccentColors.Get(newState ? newState : state, "4F85C4"))
+	try MainGui["StatusDot"].Opt("c" statusAccentColors.Get(newState ? newState : state, "4F85C4"))
 
 	statuslog.Push("[" A_Hour ":" A_Min ":" A_Sec "] " (InStr(stateString, "`n") ? SubStr(stateString, 1, InStr(stateString, "`n")-1) : stateString))
 	statuslog.RemoveAt(1,(statuslog.Length>15) ? statuslog.Length-15 : 0), len:=statuslog.Length
@@ -23428,7 +23393,7 @@ ApplyNatroDarkTheme() {
 	try DllCall("uxtheme\#133", "Ptr", MainGui.Hwnd, "Int", 1, "Int")
 	try DllCall("uxtheme\#104")
 	; Dark title bar, restrained slate border, and rounded corners where supported.
-	for attr, value in Map(19, 1, 20, 1, 33, 2, 34, 0x273344, 35, 0x111720, 36, 0xE8EDF5) {
+	for attr, value in Map(19, 1, 20, 1, 33, 2, 34, 0x203754, 35, 0x0B1220, 36, 0xE8EDF5) {
 		try {
 			buf := Buffer(4, 0)
 			NumPut("UInt", value, buf)
@@ -23456,11 +23421,11 @@ ApplyNatroDarkTheme() {
 				try MainGui[name].Opt("BackgroundTrans")
 		} else {
 			AcrylicBackdropEnabled := false
-			try MainGui["PageHeaderBg"].Opt("Background1B2633")
+			try MainGui["PageHeaderBg"].Opt("Background14243A")
 		}
 	} else {
 		AcrylicBackdropEnabled := false
-		try MainGui["PageHeaderBg"].Opt("Background1B2633")
+		try MainGui["PageHeaderBg"].Opt("Background14243A")
 	}
 	; Apply the dark theme to every native child control, then flatten push buttons.
 	for hwnd in WinGetControlsHwnd("ahk_id " MainGui.Hwnd) {
