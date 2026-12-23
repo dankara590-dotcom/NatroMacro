@@ -3703,6 +3703,11 @@ nm_AddNavTab(tabName) {
 	TabCtrl.UseTab(0)
 	index := NavControls.Length + 1
 	navY := 72 + (index - 1) * 33
+	; A single rounded hit surface replaces separate square label backgrounds.
+	surface := MainGui.Add("Text", "x9 y" (navY - 1) " w152 h26 +0x100 +0x200 Background202A38")
+	surface.OnEvent("Click", nm_NavButton.Bind(index))
+	nm_RoundGuiControl(surface, 8)
+	nm_SetGuiControlAlpha(surface, 1)
 	MainGui.SetFont("s11 c8998AC", "Segoe MDL2 Assets")
 	icon := MainGui.Add("Text", "x15 y" navY " w22 h24 +0x100 +0x200 +Center +BackgroundTrans c8998AC", Chr(iconGlyphs.Get(tabName, 0xE712)))
 	icon.OnEvent("Click", nm_NavButton.Bind(index))
@@ -3710,7 +3715,7 @@ nm_AddNavTab(tabName) {
 	nav := MainGui.Add("Text", "x37 y" navY " w124 h24 +0x100 +0x200 +Left +BackgroundTrans cC4CBD8 vNavItem" index, tabName)
 	nav.OnEvent("Click", nm_NavButton.Bind(index))
 	MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
-	NavControls.Push({Icon: icon, Label: nav})
+	NavControls.Push({Icon: icon, Label: nav, Surface: surface})
 	return nav
 }
 
@@ -3720,7 +3725,7 @@ nm_NavIndexFromHwnd(hwnd) {
 	if (!IsSet(NavControls) || !hwnd)
 		return 0
 	for index, nav in NavControls
-		if (hwnd = nav.Icon.Hwnd || hwnd = nav.Label.Hwnd)
+		if (hwnd = nav.Icon.Hwnd || hwnd = nav.Label.Hwnd || hwnd = nav.Surface.Hwnd)
 			return index
 	return 0
 }
@@ -3731,9 +3736,13 @@ nm_SetNavHover(index, hovered) {
 		return
 	nav := NavControls[index]
 	if (hovered) {
+		nav.Surface.Opt("Background2A3849")
+		nm_SetGuiControlAlpha(nav.Surface, 128)
 		nav.Icon.Opt("BackgroundTrans cF2C14E")
 		nav.Label.Opt("BackgroundTrans cF3F6FA")
 	} else {
+		nav.Surface.Opt("Background202A38")
+		nm_SetGuiControlAlpha(nav.Surface, 1)
 		nav.Icon.Opt("BackgroundTrans c8998AC")
 		nav.Label.Opt("BackgroundTrans cC4CBD8")
 	}
@@ -3841,9 +3850,13 @@ nm_TabChanged(*) {
 	try MainGui["HeaderContext"].Text := pageContext.Get(TabArr[index], "CONFIGURATION")
 	for i, nav in NavControls {
 		if (i = index) {
+			nav.Surface.Opt("Background2D3D52")
+			nm_SetGuiControlAlpha(nav.Surface, 188)
 			nav.Icon.Opt("BackgroundTrans cF2C14E")
 			nav.Label.Opt("BackgroundTrans cF3F6FA")
 		} else {
+			nav.Surface.Opt("Background202A38")
+			nm_SetGuiControlAlpha(nav.Surface, 1)
 			nav.Icon.Opt("BackgroundTrans c8998AC")
 			nav.Label.Opt("BackgroundTrans cC4CBD8")
 		}
@@ -4033,7 +4046,7 @@ nm_LayoutMainGui(){
 			continue
 		isNavControl := false
 		for nav in NavControls {
-			if (hwnd = nav.Icon.Hwnd || hwnd = nav.Label.Hwnd) {
+			if (hwnd = nav.Icon.Hwnd || hwnd = nav.Label.Hwnd || hwnd = nav.Surface.Hwnd) {
 				isNavControl := true
 				break
 			}
