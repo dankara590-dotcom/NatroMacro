@@ -2593,10 +2593,7 @@ MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", "Natr
 ; Custom dark theme for the main Natro Macro window.
 MainGui.BackColor := "171B26"
 if (GuiTransparency > 0)
-	if (GuiTransparency > 0)
-		WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
-	else
-		WinSetTransparent "Off", MainGui
+	WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
 else
 	WinSetTransparent "Off", MainGui
 MainGui.Show("x" GuiX " y" GuiY " w800 h460")
@@ -8040,7 +8037,13 @@ nm_guiTransparencySet(*){
 	global GuiTransparency
 	MainGui["GuiTransparency"].Text := GuiTransparency := MainGui["GuiTransparencyUpDown"].Value * 5
 	IniWrite GuiTransparency, "settings\nm_config.ini", "Settings", "GuiTransparency"
-	WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
+	if (GuiTransparency > 0)
+		WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
+	else {
+		; Restore full opacity before disabling the layered-window transparency style.
+		WinSetTransparent 255, MainGui
+		WinSetTransparent "Off", MainGui
+	}
 }
 nm_AlwaysOnTop(*){
 	global
