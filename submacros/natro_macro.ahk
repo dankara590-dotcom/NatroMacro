@@ -2950,9 +2950,10 @@ MainGui.Add("Text", "x344 y193 w142 h12 +BackgroundTrans cCFD6E4 s8 w600", "Upda
 MainGui.SetFont("s9 cE8EDF5 Norm", "Segoe UI")
 
 ;window settings
-MainGui.Add("Text", "x10 y49 w70 +BackgroundTrans", "Opacity:")
-MainGui.Add("Text", "x82 y49 w28 +Center +BackgroundTrans vGuiTransparency", GuiTransparency)
-MainGui.Add("UpDown", "xp+30 yp-1 h16 -16 Range0-14 vGuiTransparencyUpDown Disabled", GuiTransparency//5).OnEvent("Change", nm_guiTransparencySet)
+MainGui.Add("Text", "x10 y49 w70 +BackgroundTrans", "Material:")
+MainGui.Add("Text", "x82 y49 w90 +BackgroundTrans c5B9BFF vGuiTransparency", "AUTO")
+; Keep the legacy variable available for settings lock/unlock compatibility.
+MainGui.Add("UpDown", "x172 y49 h16 -16 Hidden Range0-14 vGuiTransparencyUpDown Disabled", GuiTransparency//5)
 MainGui.Add("CheckBox", "x10 y70 Disabled vAlwaysOnTop Checked" AlwaysOnTop, "Always On Top").OnEvent("Click", nm_AlwaysOnTop)
 SetLoadingProgress(29)
 
@@ -5540,8 +5541,8 @@ nm_CollectKillButton(GuiCtrl, *){
 	MainGui["CollectSubTab"].Enabled := p
 	MainGui["KillSubTab"].Enabled := !p
 	; The disabled sub-tab is the selected view; give it the same active treatment as the main sidebar.
-	MainGui["CollectSubTab"].Opt(p ? "Background15243A cC4CBD8" : "Background35445A c5B9BFF")
-	MainGui["KillSubTab"].Opt(p ? "Background35445A c5B9BFF" : "Background15243A cC4CBD8")
+	MainGui["CollectSubTab"].Opt(p ? "Background15243A cC4D4EA" : "Background1C3B63 c5B9BFF")
+	MainGui["KillSubTab"].Opt(p ? "Background1C3B63 c5B9BFF" : "Background15243A cC4D4EA")
 
 	for i,c in [0,1] ; hide first, then show
 	{
@@ -8129,12 +8130,10 @@ nm_WebhookGUI(*){
 
 ; SETTINGS TAB
 ; ------------------------
-nm_guiTransparencySet(*){
-	global GuiTransparency
-	MainGui["GuiTransparency"].Text := GuiTransparency := MainGui["GuiTransparencyUpDown"].Value * 5
-	IniWrite GuiTransparency, "settings\nm_config.ini", "Settings", "GuiTransparency"
-; Foreground text stays opaque. DWM controls the backdrop instead of fading the HWND.
-	WinSetTransparent "Off", MainGui
+nm_guiTransparencySet(*) {
+	global AcrylicBackdropEnabled
+	; Legacy callback retained for compatibility; DWM chooses the background material.
+	try MainGui["GuiTransparency"].Text := (IsSet(AcrylicBackdropEnabled) && AcrylicBackdropEnabled) ? "DWM GLASS" : "SOLID"
 }
 nm_AlwaysOnTop(*){
 	global
@@ -23413,6 +23412,7 @@ ApplyNatroDarkTheme() {
 		try frameResult := DllCall("dwmapi\DwmExtendFrameIntoClientArea", "Ptr", MainGui.Hwnd, "Ptr", margins, "Int")
 		if (frameResult = 0) {
 			AcrylicBackdropEnabled := true
+			try MainGui["GuiTransparency"].Text := "DWM GLASS"
 			if !acrylicMessageHooked {
 				OnMessage(0x0014, nm_WM_ERASEBKGND)
 				acrylicMessageHooked := true
@@ -23421,10 +23421,12 @@ ApplyNatroDarkTheme() {
 				try MainGui[name].Opt("BackgroundTrans")
 		} else {
 			AcrylicBackdropEnabled := false
+			try MainGui["GuiTransparency"].Text := "SOLID"
 			try MainGui["PageHeaderBg"].Opt("Background14243A")
 		}
 	} else {
 		AcrylicBackdropEnabled := false
+		try MainGui["GuiTransparency"].Text := "SOLID"
 		try MainGui["PageHeaderBg"].Opt("Background14243A")
 	}
 	; Apply the dark theme to every native child control, then flatten push buttons.
